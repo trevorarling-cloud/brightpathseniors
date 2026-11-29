@@ -99,6 +99,10 @@ a:focus-visible, .btn:focus-visible, button:focus-visible { outline: 3px solid v
 .contact-list li { padding: 22px 0; border-bottom: 1px solid var(--line); }
 .contact-list strong { display: block; font-size: 15px; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); }
 .contact-list a { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 21px; font-weight: 500; text-decoration: none; }
+.hotlines > div { display: grid; grid-template-columns: minmax(180px, 280px) 1fr; gap: 12px 40px; align-items: start; padding: 28px 0; border-bottom: 1px solid var(--line); }
+.hotlines > div:first-child { border-top: 1px solid var(--line); }
+.hotlines a, .hotlines .hotline-name { font-family: 'Libre Baskerville', serif; font-size: 28px; line-height: 1.3; color: var(--navy); font-weight: 700; text-decoration: none; }
+.hotlines a:hover, .hotlines a:focus-visible { color: var(--gold); }
 .icon { width: 24px; height: 24px; flex: none; }
 .subcount { color: var(--gold); font-weight: 600; font-size: 16px; letter-spacing: .01em; }
 
@@ -179,7 +183,7 @@ a:focus-visible, .btn:focus-visible, button:focus-visible { outline: 3px solid v
   .cards, .split, .team, .steps, .booklet-row { grid-template-columns: 1fr; }
   .booklet-row[data-state="cover"] .is-cover,
   .booklet-row[data-state="back"] .is-back { max-width: 520px; margin: 0 auto; }
-  .rows > div { grid-template-columns: 1fr; gap: 8px; }
+  .rows > div, .hotlines > div { grid-template-columns: 1fr; gap: 8px; }
   .scam-demo .row { grid-template-columns: 1fr; }
   .section { padding: 56px 0; }
   .hero img { width: 220px; }
