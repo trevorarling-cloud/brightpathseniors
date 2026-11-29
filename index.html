@@ -52,6 +52,61 @@
     </div>
   </section>
 
+  <section class="section" id="packet">
+    <div class="wrap packet-layout">
+      <div>
+        <span class="eyebrow">Take-Home Packets</span>
+        <h2>A guide to keep</h2>
+        <p>Every participant takes home a safety packet they can keep, with large-print and translated versions available.</p>
+        <div class="lang-pick" role="group" aria-label="Packet language">
+          <button type="button" data-lang="en" aria-pressed="true">English</button>
+          <button type="button" data-lang="es" aria-pressed="false">Spanish</button>
+          <button type="button" data-lang="ko" aria-pressed="false">Korean</button>
+          <button type="button" data-lang="zh" aria-pressed="false">Chinese</button>
+        </div>
+        <p class="lang-note">We can make a packet in any other language on request.</p>
+      </div>
+      <div class="packet" tabindex="0" role="group" aria-label="English packet, page 1 of 4">
+        <div class="packet-book">
+          <div class="packet-shadow" aria-hidden="true"></div>
+          <div class="sheet" style="--i:0">
+            <img src="images/packets/english/BrightPath_English_Packet_Page_1.png" alt="English packet, page 1 of 4, cover, Scam Safety Guide">
+          </div>
+          <div class="sheet" style="--i:1">
+            <img src="images/packets/english/BrightPath_English_Packet_Page_2.png" alt="English packet, page 2 of 4, rules, warning signs, and what to do if you think it is a scam" aria-hidden="true">
+          </div>
+          <div class="sheet" style="--i:2">
+            <img src="images/packets/english/BrightPath_English_Packet_Page_3.png" alt="English packet, page 3 of 4, four common scams" aria-hidden="true">
+          </div>
+          <div class="sheet" style="--i:3">
+            <img src="images/packets/english/BrightPath_English_Packet_Page_4.png" alt="English packet, page 4 of 4, emergency phone numbers and how to follow BrightPath Seniors" aria-hidden="true">
+          </div>
+          <div class="packet-ring" aria-hidden="true">
+            <svg viewBox="0 0 96 78">
+              <defs>
+                <linearGradient id="packet-metal" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#fbfcfe"/>
+                  <stop offset=".35" stop-color="#c5ccd4"/>
+                  <stop offset=".62" stop-color="#6a737d"/>
+                  <stop offset="1" stop-color="#eef1f4"/>
+                </linearGradient>
+                <radialGradient id="packet-clip" cx="32%" cy="30%" r="72%">
+                  <stop offset="0" stop-color="#d5dbe2"/>
+                  <stop offset=".5" stop-color="#5a636c"/>
+                  <stop offset="1" stop-color="#242a30"/>
+                </radialGradient>
+              </defs>
+              <circle cx="36" cy="40" r="24" fill="none" stroke="url(#packet-metal)" stroke-width="16"/>
+              <circle cx="36" cy="40" r="24" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="2"/>
+              <circle cx="66" cy="42" r="13" fill="url(#packet-clip)"/>
+              <circle cx="62" cy="37" r="3.4" fill="rgba(255,255,255,.6)"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section class="section section-cream center">
     <div class="wrap narrow">
       <h2>Run a senior center or community space?</h2>
@@ -72,6 +127,166 @@
     <div>© 2026 BrightPath Seniors</div>
   </div>
 </footer>
+
+<script>
+(function () {
+  var packet = document.querySelector(".packet");
+  if (!packet) return;
+  var sheets = Array.prototype.slice.call(packet.querySelectorAll(".sheet"));
+  var buttons = Array.prototype.slice.call(document.querySelectorAll(".lang-pick button"));
+  var topics = [
+    "cover, Scam Safety Guide",
+    "rules, warning signs, and what to do if you think it is a scam",
+    "four common scams",
+    "emergency phone numbers and how to follow BrightPath Seniors"
+  ];
+  var packs = {
+    en: { name: "English", dir: "english", file: "English" },
+    es: { name: "Spanish", dir: "spanish", file: "Spanish" },
+    ko: { name: "Korean", dir: "korean", file: "Korean" },
+    zh: { name: "Chinese", dir: "chinese", file: "Chinese" }
+  };
+  var lang = "en";
+  var index = 0;
+  var busy = false;
+  var lastWheel = 0;
+  var flipToken = 0;
+
+  function pageSrc(code, n) {
+    var pack = packs[code];
+    return "images/packets/" + pack.dir + "/BrightPath_" + pack.file + "_Packet_Page_" + n + ".png";
+  }
+
+  function updateLabel() {
+    packet.setAttribute("aria-label", packs[lang].name + " packet, page " + (index + 1) + " of 4");
+    sheets.forEach(function (sheet, i) {
+      var img = sheet.querySelector("img");
+      img.alt = packs[lang].name + " packet, page " + (i + 1) + " of 4, " + topics[i];
+      if (i === index) img.removeAttribute("aria-hidden");
+      else img.setAttribute("aria-hidden", "true");
+    });
+  }
+
+  function finish(sheet, nextIndex) {
+    if (sheet) sheet.style.zIndex = "";
+    index = nextIndex;
+    busy = false;
+    updateLabel();
+  }
+
+  function forward() {
+    if (busy) return;
+    if (index >= sheets.length - 1) {
+      busy = true;
+      sheets.forEach(function (sheet) {
+        sheet.style.zIndex = "25";
+        sheet.classList.remove("is-turned");
+      });
+      window.setTimeout(function () {
+        sheets.forEach(function (sheet) { sheet.style.zIndex = ""; });
+        finish(null, 0);
+      }, 700);
+      return;
+    }
+    busy = true;
+    var sheet = sheets[index];
+    var next = index + 1;
+    var token = ++flipToken;
+    sheet.style.zIndex = "25";
+    sheet.classList.add("is-turned");
+    var timer = window.setTimeout(function () { if (token === flipToken) finish(sheet, next); }, 800);
+    sheet.addEventListener("transitionend", function onEnd(event) {
+      if (event.propertyName !== "transform" || token !== flipToken) return;
+      sheet.removeEventListener("transitionend", onEnd);
+      window.clearTimeout(timer);
+      finish(sheet, next);
+    });
+  }
+
+  function back() {
+    if (busy || index <= 0) return;
+    busy = true;
+    var next = index - 1;
+    var sheet = sheets[next];
+    var token = ++flipToken;
+    sheet.style.zIndex = "25";
+    sheet.classList.remove("is-turned");
+    var timer = window.setTimeout(function () { if (token === flipToken) finish(sheet, next); }, 800);
+    sheet.addEventListener("transitionend", function onEnd(event) {
+      if (event.propertyName !== "transform" || token !== flipToken) return;
+      sheet.removeEventListener("transitionend", onEnd);
+      window.clearTimeout(timer);
+      finish(sheet, next);
+    });
+  }
+
+  function setLang(code) {
+    if (!packs[code] || code === lang) return;
+    lang = code;
+    index = 0;
+    busy = false;
+    sheets.forEach(function (sheet, i) {
+      sheet.classList.remove("is-turned");
+      sheet.style.zIndex = "";
+      sheet.querySelector("img").src = pageSrc(code, i + 1);
+    });
+    buttons.forEach(function (button) {
+      button.setAttribute("aria-pressed", button.getAttribute("data-lang") === code ? "true" : "false");
+    });
+    updateLabel();
+  }
+
+  buttons.forEach(function (button) {
+    button.addEventListener("click", function () {
+      setLang(button.getAttribute("data-lang"));
+    });
+  });
+
+  packet.addEventListener("click", function (event) {
+    var rect = packet.getBoundingClientRect();
+    if (event.clientX - rect.left < rect.width * 0.28) back();
+    else forward();
+  });
+
+  packet.addEventListener("keydown", function (event) {
+    if (event.key === "ArrowRight" || event.key === "ArrowDown" || event.key === "PageDown") {
+      event.preventDefault();
+      forward();
+    } else if (event.key === "ArrowLeft" || event.key === "ArrowUp" || event.key === "PageUp") {
+      event.preventDefault();
+      back();
+    } else if (event.key === "Home") {
+      event.preventDefault();
+      sheets.forEach(function (sheet) { sheet.classList.remove("is-turned"); sheet.style.zIndex = ""; });
+      index = 0;
+      busy = false;
+      updateLabel();
+    } else if (event.key === "End") {
+      event.preventDefault();
+      sheets.forEach(function (sheet, i) {
+        if (i < sheets.length - 1) sheet.classList.add("is-turned");
+        else sheet.classList.remove("is-turned");
+        sheet.style.zIndex = "";
+      });
+      index = sheets.length - 1;
+      busy = false;
+      updateLabel();
+    }
+  });
+
+  packet.addEventListener("wheel", function (event) {
+    if (event.ctrlKey) return;
+    event.preventDefault();
+    var delta = Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
+    if (Math.abs(delta) < 8) return;
+    var now = Date.now();
+    if (now - lastWheel < 700) return;
+    lastWheel = now;
+    if (delta > 0) forward();
+    else back();
+  }, { passive: false });
+})();
+</script>
 
 </body>
 </html>
