@@ -17,6 +17,7 @@
       <span class="brand-word"><img src="images/logo.svg" alt="BrightPath Seniors"></span>
     </a>
     <nav class="site-nav" aria-label="Main">
+      <a href="index.html" aria-current="page">Home</a>
       <a href="about.html">About Us</a>
       <a href="workshops.html">Workshops</a>
       <a href="team.html">Our Team</a>
@@ -54,16 +55,27 @@
 
       <div class="booklet-row" data-state="cover">
         <div class="booklet" tabindex="0" role="group" aria-label="English packet, cover">
-          <div class="booklet-view is-cover is-in">
+          <div class="booklet-view is-cover">
             <img data-page="1" src="images/packets/english/BrightPath_English_Packet_Page_1.png" alt="English packet cover, Scam Safety Guide">
           </div>
           <div class="booklet-view is-open">
-            <img data-page="2" src="images/packets/english/BrightPath_English_Packet_Page_2.png" alt="English packet page 2, rules and warning signs">
-            <img data-page="3" src="images/packets/english/BrightPath_English_Packet_Page_3.png" alt="English packet page 3, 4 common scams">
+            <div class="spread">
+              <div class="face face-right">
+                <div class="face-art"><img data-page="2" src="images/packets/english/BrightPath_English_Packet_Page_2.png" alt="English packet page 2, rules and warning signs"></div>
+                <div class="face-bind"><img data-page="2" src="images/packets/english/BrightPath_English_Packet_Page_2.png" alt=""></div>
+              </div>
+              <div class="face face-left">
+                <img data-page="3" src="images/packets/english/BrightPath_English_Packet_Page_3.png" alt="English packet page 3, 4 common scams">
+              </div>
+            </div>
           </div>
           <div class="booklet-view is-back">
-            <img data-page="4" src="images/packets/english/BrightPath_English_Packet_Page_4.png" alt="English packet back page, emergency phone numbers">
+            <div class="face face-right">
+              <div class="face-art"><img data-page="4" src="images/packets/english/BrightPath_English_Packet_Page_4.png" alt="English packet back page, emergency phone numbers"></div>
+              <div class="face-bind"><img data-page="4" src="images/packets/english/BrightPath_English_Packet_Page_4.png" alt=""></div>
+            </div>
           </div>
+          <p class="tap-hint">Press to go next page</p>
         </div>
         <div class="packet-notes">
           <article class="note is-in" data-view="cover">
@@ -147,7 +159,8 @@
   var states = ["cover", "open", "back"];
   var state = 0;
   var lang = "en";
-  var lastWheel = 0;
+  var busy = false;
+  var flipMs = 780;
   var packs = {
     en: { name: "English", dir: "english", file: "English" },
     es: { name: "Spanish", dir: "spanish", file: "Spanish" },
@@ -171,14 +184,10 @@
     node.classList.add("is-in");
   }
 
-  function show(next) {
+  function applyState(next) {
     state = next;
     row.setAttribute("data-state", states[state]);
     booklet.setAttribute("aria-label", packs[lang].name + " packet, " + labels[states[state]]);
-    views.forEach(function (view) {
-      view.classList.remove("is-in");
-      if (view.classList.contains("is-" + states[state])) replay(view);
-    });
     notes.forEach(function (note) {
       note.classList.remove("is-in");
       var view = note.getAttribute("data-view");
@@ -193,13 +202,42 @@
     });
   }
 
+  function show(next, animate) {
+    if (next === state) return;
+    var forwardTurn = next > state || (state === 2 && next === 0);
+    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!animate || reduce) {
+      views.forEach(function (view) {
+        view.classList.remove("flip-out", "flip-in", "flip-out-back", "flip-in-back");
+      });
+      applyState(next);
+      busy = false;
+      return;
+    }
+    if (busy) return;
+    busy = true;
+    var current = views[state];
+    current.classList.add(forwardTurn ? "flip-out" : "flip-out-back");
+    window.setTimeout(function () {
+      current.classList.remove("flip-out", "flip-out-back");
+      applyState(next);
+      var incoming = views[state];
+      void incoming.offsetWidth;
+      incoming.classList.add(forwardTurn ? "flip-in" : "flip-in-back");
+      window.setTimeout(function () {
+        incoming.classList.remove("flip-in", "flip-in-back");
+        busy = false;
+      }, flipMs);
+    }, flipMs);
+  }
+
   function forward() {
-    show(state === 2 ? 0 : state + 1);
+    show(state === 2 ? 0 : state + 1, true);
   }
 
   function back() {
     if (state === 0) return;
-    show(state - 1);
+    show(state - 1, true);
   }
 
   function setLang(code) {
@@ -207,12 +245,12 @@
     lang = code;
     booklet.querySelectorAll("img").forEach(function (img) {
       img.src = pageSrc(code, img.getAttribute("data-page"));
-      img.alt = packs[code].name + " packet page " + img.getAttribute("data-page");
+      if (img.alt) img.alt = packs[code].name + " packet page " + img.getAttribute("data-page");
     });
     buttons.forEach(function (button) {
       button.setAttribute("aria-pressed", button.getAttribute("data-lang") === code ? "true" : "false");
     });
-    show(0);
+    show(0, false);
   }
 
   buttons.forEach(function (button) {
@@ -232,26 +270,14 @@
       back();
     } else if (event.key === "Home") {
       event.preventDefault();
-      show(0);
+      show(0, true);
     } else if (event.key === "End") {
       event.preventDefault();
-      show(2);
+      show(2, true);
     }
   });
 
-  booklet.addEventListener("wheel", function (event) {
-    if (event.ctrlKey) return;
-    event.preventDefault();
-    var delta = Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
-    if (Math.abs(delta) < 8) return;
-    var now = Date.now();
-    if (now - lastWheel < 650) return;
-    lastWheel = now;
-    if (delta > 0) forward();
-    else back();
-  }, { passive: false });
-
-  show(0);
+  show(0, false);
 })();
 </script>
 
