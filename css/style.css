@@ -40,11 +40,13 @@ a:focus-visible, .btn:focus-visible, button:focus-visible { outline: 3px solid v
 /* ---------- Header (sticky) ---------- */
 .site-header { position: sticky; top: 0; z-index: 10; background: #fff; border-bottom: 1px solid var(--line); }
 .site-header .wrap { display: flex; justify-content: space-between; align-items: center; min-height: 84px; gap: 20px; flex-wrap: wrap; }
-.brand { display: inline-flex; align-items: center; gap: 16px; font-family: 'Libre Baskerville', serif; font-weight: 700; font-size: 22px; color: var(--navy); text-decoration: none; white-space: nowrap; }
-.brand span { color: var(--gold); }
-/* Torch only, cropped from images/logo.svg at its real proportions. */
-.brand-mark { position: relative; width: 34px; height: calc(34px * 409 / 168.5); overflow: hidden; flex: none; }
-.brand-mark img { position: absolute; max-width: none; width: calc(100% * 811 / 168.5); height: calc(100% * 765 / 409); left: calc(100% * -331.5 / 168.5); top: calc(100% * -62 / 409); }
+.brand { display: inline-flex; align-items: center; gap: 14px; text-decoration: none; }
+.brand-mark, .brand-word { position: relative; overflow: hidden; flex: none; }
+.brand-mark img, .brand-word img { position: absolute; max-width: none; display: block; }
+.brand-mark { width: 34px; height: calc(34px * 409 / 168.5); }
+.brand-mark img { width: calc(34px * 811 / 168.5); height: calc(34px * 765 / 168.5); left: calc(34px * -331.5 / 168.5); top: calc(34px * -62 / 168.5); }
+.brand-word { width: calc(42.5px * 690 / 168.5); height: calc(42.5px * 214 / 168.5); }
+.brand-word img { width: calc(42.5px * 811 / 168.5); height: calc(42.5px * 765 / 168.5); left: calc(42.5px * -70 / 168.5); top: calc(42.5px * -486 / 168.5); }
 .site-nav { display: flex; gap: 30px; flex-wrap: wrap; }
 .site-nav a { text-decoration: none; font-weight: 500; font-size: 17px; padding: 4px 0; border-bottom: 2px solid transparent; }
 .site-nav a[aria-current="page"] { border-bottom-color: var(--gold); }
@@ -104,7 +106,7 @@ a:focus-visible, .btn:focus-visible, button:focus-visible { outline: 3px solid v
 .site-footer { background: var(--navy); color: #cfd6e2; padding: 50px 0; font-size: 16px; }
 .site-footer .wrap { display: flex; justify-content: space-between; gap: 30px; flex-wrap: wrap; align-items: center; }
 .site-footer a { color: #fff; }
-.site-footer img { width: 72px; }
+.site-footer img { width: 120px; height: auto; }
 .socials { list-style: none; display: grid; gap: 8px; }
 .socials a { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 500; }
 .site-footer .subcount { color: #e4d2a8; }
@@ -149,10 +151,12 @@ a:focus-visible, .btn:focus-visible, button:focus-visible { outline: 3px solid v
   from { opacity: 0; transform: scale(.92); }
   to { opacity: 1; transform: scale(1); }
 }
-.spot-block { margin-top: 36px; }
-.spot-block h3 { margin: 28px 0 10px; }
-.spot-block ol, .spot-block ul { margin-left: 1.2em; }
-.spot-block li + li { margin-top: 6px; }
+.scam-demo { background: var(--cream); }
+.scam-demo .row { display: grid; grid-template-columns: 320px 1fr; gap: 56px; align-items: center; }
+.scam-demo .phone { width: 300px; height: auto; display: block; }
+@media (max-width: 320px) {
+  .scam-demo .phone { width: 100%; }
+}
 @media (prefers-reduced-motion: reduce) {
   .booklet-view.is-in, .note.is-in { animation: none; }
 }
@@ -167,9 +171,8 @@ a:focus-visible, .btn:focus-visible, button:focus-visible { outline: 3px solid v
   .cards, .split, .team, .steps, .booklet-row { grid-template-columns: 1fr; }
   .booklet-row[data-state="cover"] .is-cover,
   .booklet-row[data-state="back"] .is-back { max-width: 520px; margin: 0 auto; }
-  .brand { font-size: 20px; gap: 12px; }
-  .brand-mark { width: 28px; height: calc(28px * 409 / 168.5); }
   .rows > div { grid-template-columns: 1fr; gap: 8px; }
+  .scam-demo .row { grid-template-columns: 1fr; }
   .section { padding: 56px 0; }
   .hero img { width: 220px; }
 }
