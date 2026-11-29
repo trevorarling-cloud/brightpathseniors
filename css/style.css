@@ -48,8 +48,14 @@ a:focus-visible, .btn:focus-visible, button:focus-visible { outline: 3px solid v
 .brand-word { width: calc(42.5px * 690 / 168.5); height: calc(42.5px * 214 / 168.5); }
 .brand-word img { width: calc(42.5px * 811 / 168.5); height: calc(42.5px * 765 / 168.5); left: calc(42.5px * -70 / 168.5); top: calc(42.5px * -486 / 168.5); }
 .site-nav { display: flex; gap: 30px; flex-wrap: wrap; }
-.site-nav a { text-decoration: none; font-weight: 500; font-size: 17px; padding: 4px 0; border-bottom: 2px solid transparent; }
+.site-nav a { display: inline-block; color: var(--navy); text-decoration: none; font-weight: 500; font-size: 17px; padding: 4px 0; border-bottom: 2px solid transparent; transition: color 0.18s ease, transform 0.18s ease; transform-origin: center; }
 .site-nav a[aria-current="page"] { border-bottom-color: var(--gold); }
+.site-nav a:hover,
+.site-nav a:focus-visible {
+  color: var(--gold);
+  transform: scale(1.08);
+  background: none;
+}
 
 /* ---------- Sections ---------- */
 .section { padding: 80px 0; }
@@ -159,6 +165,8 @@ a:focus-visible, .btn:focus-visible, button:focus-visible { outline: 3px solid v
 }
 @media (prefers-reduced-motion: reduce) {
   .booklet-view.is-in, .note.is-in { animation: none; }
+  .site-nav a:hover,
+  .site-nav a:focus-visible { transform: none; }
 }
 
 /* ---------- Mobile ---------- */
