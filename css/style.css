@@ -139,9 +139,9 @@ a:focus-visible, .btn:focus-visible, button:focus-visible { outline: 3px solid v
 .lang-note { margin-top: 14px; color: var(--muted); font-size: 17px; }
 
 .booklet-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(230px, 300px); gap: 32px; align-items: center; margin-top: 36px; }
-.booklet { position: relative; min-width: 0; overflow: hidden; }
-.orbit { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
-.flyer { position: absolute; width: 168px; transform-origin: 6.7% 9%; will-change: transform; }
+.booklet { position: relative; min-width: 0; }
+.orbit { position: absolute; overflow: hidden; pointer-events: none; perspective: 1600px; }
+.flyer { position: absolute; width: 168px; transform-origin: 6.7% 9%; transform-style: preserve-3d; will-change: transform; z-index: 1; }
 .flyer.is-held { visibility: hidden; }
 .stack { position: relative; transform-origin: 7% 12%; transform-style: preserve-3d; }
 .leaf { position: absolute; inset: 0; transform-origin: 7% 12%; }

@@ -153,7 +153,7 @@
           <div class="thread-scam" hidden>
             <div class="msg-head"><strong class="mark" data-mark="who">+1 (202) 555-0187</strong><span>Messages</span></div>
             <div class="thread">
-              <div class="bubble them scam-body"><span class="mark" data-mark="who">USPS</span>: Your package is <span class="mark" data-mark="hold">on hold</span> because of an incomplete address. Update it <span class="mark" data-mark="rush">within 12 hours</span>: <span class="mark" data-mark="link">usps-redelivery-help.com</span></div>
+              <div class="bubble them scam-body"><span class="mark" data-mark="who">USPS</span>: Your package is <span class="mark" data-mark="hold">on hold</span> because of an incomplete address. <span class="mark" data-mark="update">Update it</span> <span class="mark" data-mark="rush">within 12 hours</span>: <span class="mark" data-mark="link">usps-redelivery-help.com</span></div>
             </div>
           </div>
         </div>
@@ -166,7 +166,7 @@
           <ol class="reasons">
             <li data-marks="who">It claims to be USPS, and it comes from a number you don't know, +1 (202) 555-0187.</li>
             <li data-marks="hold rush">It says the package is on hold and tells you to update it within 12 hours. That rush is a warning sign. The packet says to watch for someone who says you must act right now.</li>
-            <li data-marks="rush">It tells you to update the address by using the link. It does not ask you to open a real USPS page yourself.</li>
+            <li data-marks="update">It tells you to update the address by using the link.</li>
             <li data-marks="link">The link usps-redelivery-help.com is not a real USPS address. Don't click the link. The packet says, "Your package is waiting."</li>
           </ol>
         </aside>
@@ -287,6 +287,7 @@
       if (shown) img.removeAttribute("aria-hidden");
       else img.setAttribute("aria-hidden", "true");
     });
+    layoutOrbit();
   }
 
   function finishTurn() {
@@ -424,12 +425,23 @@
     }
   });
 
-  var ringSpot = { cover: [0.067, 0.095], open: [0.5, 0.13], back: [0.93, 0.1] };
+  var ringSpot = { cover: [0.067, 0.095], open: [0.5, 0.11], back: [0.91, 0.09] };
+
+  function sleeveEl() {
+    if (states[state] === "open") return views[1].querySelector(".spread");
+    if (states[state] === "back") return views[2].querySelector(".sheet-solo");
+    return views[0].querySelector("img");
+  }
 
   function layoutOrbit() {
-    var view = views[state];
+    var view = sleeveEl();
+    var br = booklet.getBoundingClientRect();
     var vr = view.getBoundingClientRect();
-    var pw = Math.max(108, Math.min(150, (vr.width || 420) * 0.34));
+    var pw = Math.max(160, (states[state] === "open" ? vr.width * 0.5 : vr.width) || 420);
+    orbitEl.style.left = (vr.left - br.left) + "px";
+    orbitEl.style.top = (vr.top - br.top) + "px";
+    orbitEl.style.width = vr.width + "px";
+    orbitEl.style.height = vr.height + "px";
     flyers.forEach(function (el) {
       el.style.width = pw + "px";
       el.style.marginLeft = (-pw * 0.067) + "px";
@@ -444,14 +456,12 @@
   function orbitFrame(t) {
     raf = 0;
     if (!watching) return;
-    var view = views[state];
-    var br = booklet.getBoundingClientRect();
+    var view = sleeveEl();
     var vr = view.getBoundingClientRect();
     var spot = ringSpot[states[state]];
-    var ax = (vr.left - br.left) + vr.width * spot[0];
-    var ay = (vr.top - br.top) + vr.height * spot[1];
-    var rx = Math.max(18, vr.width * 0.06);
-    var ry = Math.max(12, rx * 0.62);
+    var ax = vr.width * spot[0];
+    var ay = vr.height * spot[1];
+    var hole = Math.max(8, Math.min(18, vr.width * 0.028));
     flyers.forEach(function (el) {
       var code = el.getAttribute("data-lang");
       var spec = orbit[code];
@@ -460,9 +470,9 @@
       var angle = (base + bob) % 360;
       if (angle < 0) angle += 360;
       var rad = angle * Math.PI / 180;
-      var x = Math.cos(rad) * rx;
-      var y = Math.sin(rad) * ry;
-      var front = Math.sin(rad);
+      var x = Math.cos(rad) * hole;
+      var y = Math.sin(rad) * hole * 0.72;
+      var facing = Math.cos(rad);
       var prev = spec.prev;
       spec.prev = base;
       if (prev != null) {
@@ -477,12 +487,13 @@
         else if (u < 0.28) p = 1 - Math.pow(1 - (u / 0.28), 2);
         else p = Math.cos(((u - 0.28) / 0.72) * Math.PI / 2);
       }
-      var rot = Math.atan2(y, x) * 180 / Math.PI;
-      var scale = 0.8 + (front + 1) * 0.1;
+      var swing = angle;
+      var flickZ = -74 * p;
       el.style.left = ax.toFixed(1) + "px";
       el.style.top = ay.toFixed(1) + "px";
-      el.style.transform = "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0) rotate(" + rot.toFixed(2) + "deg) scale(" + scale.toFixed(3) + ")";
-      el.style.zIndex = String(Math.round(40 + front * 28));
+      el.style.transform = "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0) rotateY(" + (swing + 48 * p).toFixed(2) + "deg) rotateZ(" + flickZ.toFixed(2) + "deg)";
+      var turning = states[state] !== "back" && (p > 0.15 || (facing < 0.35 && facing > -0.15));
+      el.style.zIndex = turning ? "5" : "1";
       if (p > 0.18) el.setAttribute("data-phase", "flick");
       else el.removeAttribute("data-phase");
       var stack = el.querySelector(".stack");
@@ -524,6 +535,7 @@
   }
 
   window.addEventListener("resize", layoutOrbit);
+  window.addEventListener("load", layoutOrbit);
   document.addEventListener("visibilitychange", function () {
     if (document.hidden) stopOrbit();
     else if (watching) startOrbit();
