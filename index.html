@@ -327,32 +327,15 @@
 
   var holeX = 93 / 1040;
 
-  function faceBox(which) {
-    if (which === "open") return views[1].querySelector(".spread");
-    if (which === "back") return views[2].querySelector(".sheet-solo");
-    return views[0].querySelector("img");
-  }
-
-  function measureFace(which) {
-    var idx = which === "cover" ? 0 : which === "open" ? 1 : 2;
-    applyState(idx);
-    var box = faceBox(which).getBoundingClientRect();
-    var page2 = null;
-    var page3 = null;
-    if (which === "open") {
-      page2 = views[1].querySelector(".sheet-right").getBoundingClientRect();
-      page3 = views[1].querySelector(".sheet-left").getBoundingClientRect();
-    }
-    return { box: box, page2: page2, page3: page3 };
-  }
-
-  function place(el, rect, readerRect) {
+  function slotStyle(el, side) {
     el.style.position = "absolute";
+    el.style.top = "0";
     el.style.margin = "0";
-    el.style.left = (rect.left - readerRect.left) + "px";
-    el.style.top = (rect.top - readerRect.top) + "px";
-    el.style.width = rect.width + "px";
-    el.style.height = rect.height + "px";
+    el.style.maxWidth = "none";
+    el.style.width = "var(--page)";
+    el.style.height = "calc(var(--page) * 1220 / 1040)";
+    el.style.left = side === "right" ? "calc(var(--page) * 854 / 1040)" : "0";
+    el.style.right = "auto";
   }
 
   function show(next, animate) {
@@ -368,14 +351,7 @@
     busy = true;
     var from = state;
     var fromName = states[from];
-    var toName = states[next];
     flyers.forEach(function (el) { el.style.visibility = "hidden"; });
-    reader.style.visibility = "hidden";
-    var start = measureFace(fromName);
-    var end = measureFace(toName);
-    applyState(from);
-    reader.style.visibility = "";
-    var readerRect = reader.getBoundingClientRect();
     views[from].style.visibility = "hidden";
 
     var flip = document.createElement("div");
@@ -384,85 +360,75 @@
     front.className = "flip-face";
     var backFace = document.createElement("div");
     backFace.className = "flip-face flip-back";
-    var origin = (holeX * 100) + "% 50%";
+    var hinge = holeX;
     var angle = -180;
-    var startRect = start.box;
-    var deltaX = 0;
-    var deltaY = 0;
-    var farFrac = 1 - holeX;
-    var riders = [];
+    var side = "right";
+    var parked = [];
 
     if (fromName === "cover") {
       front.appendChild(views[0].querySelector("img").cloneNode(true));
-      backFace.appendChild(views[1].querySelector(".sheet-right").cloneNode(true));
-      var under = views[1].querySelector(".sheet-left").cloneNode(true);
-      under.style.zIndex = "1";
-      place(under, start.box, readerRect);
-      reader.appendChild(under);
-      riders.push(under);
-      deltaX = end.page3.left - start.box.left;
-      deltaY = end.page3.top - start.box.top;
+      var page2 = views[1].querySelector(".sheet-right").cloneNode(true);
+      page2.style.left = ((holeX - (1 - holeX)) * 100) + "%";
+      page2.style.right = "auto";
+      page2.style.width = "100%";
+      backFace.appendChild(page2);
+      var page3 = views[1].querySelector(".sheet-left").cloneNode(true);
+      page3.style.zIndex = "1";
+      slotStyle(page3, "right");
+      reader.appendChild(page3);
+      parked.push(page3);
     } else if (fromName === "open") {
       front.appendChild(views[1].querySelector(".sheet-left").cloneNode(true));
-      backFace.appendChild(views[2].querySelector(".sheet-solo").cloneNode(true));
-      startRect = start.page3;
+      var backSheet = views[2].querySelector(".sheet-solo").cloneNode(true);
+      backSheet.style.left = ((holeX - (1 - holeX)) * 100) + "%";
+      backSheet.style.right = "auto";
+      backSheet.style.width = "100%";
+      backFace.appendChild(backSheet);
       var stay = views[1].querySelector(".sheet-right").cloneNode(true);
       stay.style.zIndex = "2";
-      place(stay, start.page2, readerRect);
+      slotStyle(stay, "left");
       reader.appendChild(stay);
-      riders.push(stay);
-      var landLeft = end.box.left;
-      var visualAt = function (dx) { return start.page3.left + dx + (2 * holeX - 1) * start.page3.width; };
-      deltaX = landLeft - visualAt(0);
-      deltaY = end.box.top - start.page3.top;
+      parked.push(stay);
     } else {
       front.appendChild(views[2].querySelector(".sheet-solo").cloneNode(true));
-      backFace.appendChild(views[0].querySelector("img").cloneNode(true));
-      origin = ((1 - holeX) * 100) + "% 50%";
+      var coverImg = views[0].querySelector("img").cloneNode(true);
+      coverImg.style.left = (((1 - holeX) - holeX) * 100) + "%";
+      coverImg.style.right = "auto";
+      coverImg.style.width = "100%";
+      coverImg.style.height = "100%";
+      backFace.appendChild(coverImg);
+      hinge = 1 - holeX;
       angle = 180;
-      farFrac = 1 - holeX;
-      var land = end.box.left;
-      var visualAtBack = function (dx) { return start.box.left + dx + (2 * (1 - holeX) - 1) * start.box.width; };
-      deltaX = land - visualAtBack(0);
-      deltaY = end.box.top - start.box.top;
+      side = "left";
     }
 
-    place(flip, startRect, readerRect);
+    slotStyle(flip, side);
+    var origin = (hinge * 100) + "% 50%";
     flip.style.transformOrigin = origin;
+    backFace.style.transformOrigin = origin;
     flip.appendChild(front);
     flip.appendChild(backFace);
     reader.appendChild(flip);
-    var far = startRect.width * farFrac;
+
+    var pageW = flip.offsetWidth;
+    var far = pageW * (1 - holeX);
     var frames = [];
-    var rideFrames = [];
     var steps = 20;
     for (var i = 0; i <= steps; i++) {
       var t = i / steps;
       var a = angle * t;
-      var u = t < 0.4 ? 0 : t > 0.6 ? 1 : (t - 0.4) / 0.2;
-      u = u * u * (3 - 2 * u);
       var z = -Math.sin(Math.abs(a) * Math.PI / 180) * far;
-      var x = deltaX * u;
-      var y = deltaY * u;
       frames.push({
         offset: t,
-        transform: "translate3d(" + x.toFixed(2) + "px," + y.toFixed(2) + "px," + z.toFixed(2) + "px) rotateY(" + a.toFixed(2) + "deg)"
-      });
-      rideFrames.push({
-        offset: t,
-        transform: "translate3d(" + x.toFixed(2) + "px," + y.toFixed(2) + "px,0)"
+        transform: "translate3d(0,0," + z.toFixed(2) + "px) rotateY(" + a.toFixed(2) + "deg)"
       });
     }
-    var timing = { duration: 900, easing: "linear" };
-    var turn = flip.animate(frames, timing);
-    var rides = riders.map(function (el) { return el.animate(rideFrames, timing); });
+    var turn = flip.animate(frames, { duration: 900, easing: "linear" });
     turn.onfinish = function () {
       turn.cancel();
-      rides.forEach(function (ride) { ride.cancel(); });
       flip.remove();
-      riders.forEach(function (el) { el.remove(); });
+      parked.forEach(function (el) { el.remove(); });
       views[from].style.visibility = "";
-      reader.style.height = "";
       flyers.forEach(function (el) { el.style.visibility = ""; });
       applyState(next);
       finishTurn();
