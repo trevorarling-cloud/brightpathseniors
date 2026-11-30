@@ -393,7 +393,19 @@
     backFace.style.transformOrigin = origin;
     flip.appendChild(front);
     flip.appendChild(backFace);
-    reader.appendChild(flip);
+    var clip = document.createElement("div");
+    clip.className = "turn-clip";
+    clip.style.position = "absolute";
+    clip.style.top = "0";
+    clip.style.height = "calc(var(--page) * 1220 / 1040)";
+    clip.style.left = "-2400px";
+    clip.style.width = "calc(100% + 2400px)";
+    clip.style.overflow = "hidden";
+    clip.style.pointerEvents = "none";
+    clip.style.zIndex = "4";
+    flip.style.left = "calc(" + flip.style.left + " + 2400px)";
+    clip.appendChild(flip);
+    reader.appendChild(clip);
 
     var frames = [];
     var steps = 20;
@@ -406,7 +418,6 @@
       });
     }
     var turn = flip.animate(frames, { duration: 900, easing: "linear" });
-    var stayEl = fromName === "open" ? stay : null;
     function watchTurn() {
       if (!turn || turn.playState === "finished") return;
       var timing = turn.effect.getComputedTiming();
@@ -414,13 +425,12 @@
       var t = (turn.currentTime || 0) / dur;
       if (fromName === "cover" && t > 0.52) row.classList.add("is-notes-open");
       if (fromName === "open" && t > 0.5) row.classList.add("is-notes-back");
-      if (stayEl && t > 0.86) stayEl.style.opacity = "0";
       requestAnimationFrame(watchTurn);
     }
     requestAnimationFrame(watchTurn);
     turn.onfinish = function () {
       turn.cancel();
-      flip.remove();
+      clip.remove();
       parked.forEach(function (el) { el.remove(); });
       views[from].style.visibility = "";
       flyers.forEach(function (el) { el.style.visibility = ""; });
@@ -437,22 +447,21 @@
     row.classList.add("is-notes-none");
     var ghost = img.cloneNode(true);
     ghost.setAttribute("alt", "");
-    ghost.style.position = "fixed";
+    ghost.style.position = "absolute";
     ghost.style.margin = "0";
-    ghost.style.top = rect.top + "px";
+    ghost.style.top = "0";
     ghost.style.width = rect.width + "px";
     ghost.style.height = rect.height + "px";
-    ghost.style.left = (-rect.width - 48) + "px";
-    ghost.style.zIndex = "30";
+    var startLeft = -rect.width - 48 - rect.left;
+    ghost.style.left = startLeft + "px";
+    ghost.style.zIndex = "3";
     ghost.style.pointerEvents = "none";
-    document.body.appendChild(ghost);
-    var endLeft = rect.left;
-    var startLeft = -rect.width - 48;
+    reader.appendChild(ghost);
     var anim = ghost.animate([
       { left: startLeft + "px", offset: 0 },
       { left: startLeft + "px", offset: 0.2 },
-      { left: endLeft + "px", offset: 0.9 },
-      { left: endLeft + "px", offset: 1 }
+      { left: "0px", offset: 0.9 },
+      { left: "0px", offset: 1 }
     ], { duration: 1200, easing: "linear" });
     var noted = false;
     function watchSlide() {

@@ -238,11 +238,12 @@ a:focus-visible, .btn:focus-visible, button:focus-visible { outline: 3px solid v
 .ios-lockline { display: flex; align-items: center; justify-content: center; gap: 3px; margin-top: 1px; font-size: 12px; font-weight: 500; }
 .ios-lockline svg { display: block; }
 .ios-stamp { align-self: center; margin: 8px 0 4px; color: #8e8e93; font-size: 12px; font-weight: 600; }
-.bubble { position: relative; max-width: 86%; padding: 8px 12px; font-size: 16px; line-height: 1.3; }
+.bubble { position: relative; z-index: 0; max-width: 86%; padding: 8px 12px; font-size: 16px; line-height: 1.3; }
 .bubble.them { align-self: flex-start; background: #e9e9eb; color: #111; border-radius: 18px; }
-.bubble.them::after { content: ""; position: absolute; left: -6px; bottom: 0; width: 12px; height: 14px; background: #e9e9eb; clip-path: path("M12 14C6 14 0 8 0 0c2 6 6 10 12 14z"); }
 .bubble.me { align-self: flex-end; background: #007aff; color: #fff; border-radius: 18px; }
-.bubble.me::after { content: ""; position: absolute; right: -6px; bottom: 0; width: 12px; height: 14px; background: #007aff; clip-path: path("M0 14C6 14 12 8 12 0c-2 6-6 10-12 14z"); }
+.bubble.them::after, .bubble.me::after { content: ""; position: absolute; z-index: -1; bottom: 0; width: 20px; height: 18px; background-repeat: no-repeat; background-size: 100% 100%; }
+.bubble.them::after { left: -7px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 18'%3E%3Cpath fill='%23e9e9eb' d='M20 0H11V18H20zM11 8C10 12 7 15 4 16C6 16.6 8.5 17.4 11 18z'/%3E%3C/svg%3E"); }
+.bubble.me::after { right: -7px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 18'%3E%3Cpath fill='%23007aff' d='M0 0H9V18H0zM9 8C10 12 13 15 16 16C14 16.6 11.5 17.4 9 18z'/%3E%3C/svg%3E"); }
 .ios-compose { flex: none; display: flex; align-items: center; gap: 8px; padding: 6px 12px 16px; background: #fff; border: 0; pointer-events: none; }
 .ios-plus { width: 34px; height: 34px; flex: none; display: grid; place-items: center; color: #8e8e93; border: 1.6px solid #c7c7cc; border-radius: 50%; font-size: 26px; line-height: 1; font-weight: 300; }
 .ios-field { flex: 1; min-width: 0; height: 36px; border: 0; border-radius: 18px; background: #f2f2f7; color: #8e8e93; font-size: 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 12px 0 14px; }
