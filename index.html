@@ -178,7 +178,7 @@
             <li data-marks="link">That link is not a real USPS address. Don't click it.</li>
           </ol>
         </aside>
-        <img class="guide-cursor" src="images/spot-cursor.png" alt="" width="148" height="246">
+        <div class="guide-cursor" aria-hidden="true"><svg viewBox="0 0 17 23" width="17" height="23"><path fill="#fff" d="M.7.6.7 16.8 5.35 12.7 8.7 21.1 11.45 19.9 8.1 11.55 14.15 11.4Z"/><path fill="#000" d="M2.15 2.85 2.15 14.55 5.6 11.55 8.3 18.35 9.6 17.75 6.9 11 11.9 10.9Z"/></svg></div>
       </div>
     </div>
   </section>
@@ -391,11 +391,11 @@
     } else if (state === 1) {
       paintSheet(sheetA, -180, 3, true);
       paintSheet(sheetB, 0, 1, true);
-      showFaces(true, false);
+      showFaces(true, true);
     } else {
-      paintSheet(sheetA, 0, 1, false);
-      paintSheet(sheetB, 0, 3, true);
-      showFaces(false, true);
+      paintSheet(sheetA, -180, 1, false);
+      paintSheet(sheetB, -180, 3, true);
+      showFaces(true, true);
     }
   }
 
@@ -472,7 +472,7 @@
     sheetA.classList.add("is-turning");
     if (dir > 0) {
       paintSheet(sheetB, 0, 1, true);
-      showFaces(true, false);
+      showFaces(true, true);
     }
     if (dir < 0 && !holdBackNote) hideNotes();
     if (reduce) {
@@ -492,70 +492,43 @@
     };
   }
 
-  function pairAngle(offset, dir) {
-    var leg = offset <= 0.5 ? offset / 0.5 : Math.min((offset - 0.5) / 0.49, 1);
-    if (dir > 0) return offset <= 0.5 ? -180 + 90 * (offset / 0.5) : (offset >= 0.99 ? 0 : -90 + 90 * leg);
-    return offset <= 0.5 ? -90 * (offset / 0.5) : (offset >= 0.99 ? -180 : -90 - 90 * leg);
-  }
-
   function pairFlip(dir, done) {
     var dest = dir > 0 ? 2 : 1;
+    stopAnims(sheetA);
     stopAnims(sheetB);
-    sheetB.style.transform = "rotateY(0deg)";
-    sheetB.style.transformOrigin = "8.94230769% 50%";
-    sheetB.style.visibility = "visible";
-    sheetB.style.zIndex = dir > 0 ? "1" : "3";
-    showFaces(dir < 0 ? false : true, dir < 0);
-    sheetA.classList.add("is-turning");
+    paintSheet(sheetA, -180, 2, true);
+    paintSheet(sheetB, dir > 0 ? 0 : -180, 4, true);
+    showFaces(true, true);
     if (reduce) {
       commitStage(dest);
       done();
       return;
     }
-    function frame(offset, z, vis) {
+    var from = dir > 0 ? 0 : -180;
+    var to = dir > 0 ? -180 : 0;
+    var frames = [0, 0.5, 0.75, 0.99, 1].map(function (offset) {
       return {
         offset: offset,
-        transform: "rotateY(" + pairAngle(offset, dir).toFixed(2) + "deg)",
+        transform: "rotateY(" + angleAt(from, to, offset).toFixed(2) + "deg)",
         transformOrigin: "8.94230769% 50%",
-        zIndex: z,
-        visibility: vis
+        zIndex: 4
       };
-    }
-    var frames = dir > 0 ? [
-      frame(0, 4, "visible"),
-      frame(0.49, 4, "visible"),
-      frame(0.5, 4, "visible"),
-      frame(0.501, 1, "hidden"),
-      frame(0.75, 1, "hidden"),
-      frame(0.99, 1, "hidden"),
-      frame(1, 1, "hidden")
-    ] : [
-      frame(0, 1, "hidden"),
-      frame(0.49, 1, "hidden"),
-      frame(0.5, 4, "visible"),
-      frame(0.75, 4, "visible"),
-      frame(0.99, 4, "visible"),
-      frame(1, 4, "visible")
-    ];
-    var anim = sheetA.animate(frames, { duration: 900, easing: "linear", fill: "forwards" });
-    var swapped = false;
+    });
+    var anim = sheetB.animate(frames, { duration: 900, easing: "linear", fill: "forwards" });
+    var noted = false;
     function tick() {
       if (!anim || anim.playState === "finished" || anim.playState === "idle") return;
       var dur = anim.effect.getComputedTiming().duration || 900;
       var t = (anim.currentTime || 0) / dur;
-      if (!swapped && t >= 0.5) {
-        swapped = true;
-        showFaces(dir < 0, dir > 0);
-        if (dir > 0) {
-          sheetB.style.zIndex = "3";
-          placeNotes(2);
-        }
+      if (!noted && dir > 0 && t >= 0.5) {
+        noted = true;
+        placeNotes(2);
       }
       requestAnimationFrame(tick);
     }
     requestAnimationFrame(tick);
     anim.onfinish = function () {
-      stopAnims(sheetA);
+      stopAnims(sheetB);
       commitStage(dest);
       done();
     };
@@ -661,8 +634,8 @@
     timers = [];
   }
 
-  var tipX = 32 * 9 / 148;
-  var tipY = 32 * (246 / 148) * (10 / 246);
+  var tipX = 1;
+  var tipY = 1;
 
   function placePoint(x, y) {
     var stageBox = stage.getBoundingClientRect();
@@ -707,21 +680,19 @@
   }
 
   function readBubble(totalMs, done) {
-    var lines = bubbleLines();
-    var points = [];
-    lines.forEach(function (line) {
-      var y = (line.top + line.bottom) / 2;
-      var span = Math.max(8, line.right - line.left);
-      for (var i = 0; i < 4; i++) points.push({ x: line.left + span * (i / 3), y: y });
-    });
+    var el = root.querySelector(".scam-body");
+    var box = el ? el.getBoundingClientRect() : null;
     cursor.classList.add("is-on");
-    cursor.classList.remove("is-skim", "is-click");
-    if (!points.length) { later(done, totalMs); return; }
-    var travel = Math.max(400, totalMs - 500);
-    var each = travel / points.length;
-    points.forEach(function (point, index) {
-      later(function () { placePoint(point.x, point.y); }, Math.round(index * each));
-    });
+    cursor.classList.remove("is-read", "is-click");
+    if (!box) { later(done, totalMs); return; }
+    var y = box.bottom - 4;
+    var x0 = box.left + 10;
+    var x1 = box.right - 12;
+    placePoint(x0, y);
+    void cursor.offsetWidth;
+    cursor.classList.add("is-read");
+    later(function () { placePoint(x1, y); }, 30);
+    later(function () { cursor.classList.remove("is-read"); }, totalMs);
     later(done, totalMs);
   }
 
@@ -740,7 +711,7 @@
       el.classList.remove("is-now", "is-past");
     });
     incoming.classList.remove("is-in");
-    cursor.classList.remove("is-on", "is-click", "is-skim");
+    cursor.classList.remove("is-on", "is-click", "is-read");
   }
 
   function markKeys(keys, fresh) {
@@ -784,10 +755,17 @@
       cursor.classList.remove("is-on");
       return;
     }
-    cursor.classList.remove("is-click");
+    cursor.classList.remove("is-click", "is-read");
     cursor.classList.add("is-on");
-    readBubble(2600, function () {
-      place(notChoice);
+    later(function () {
+      var bubble = root.querySelector(".scam-body");
+      if (bubble) {
+        var box = bubble.getBoundingClientRect();
+        placePoint(box.left + 10, box.bottom - 4);
+      }
+    }, 40);
+    later(function () { readBubble(2500, function () {
+      later(function () { place(notChoice); }, 350);
       later(function () { cursor.classList.add("is-click"); }, 620);
       later(function () {
         cursor.classList.remove("is-click");
@@ -806,7 +784,7 @@
         later(function () { showReason(index); }, 4600 + index * 3000);
       });
       later(function () { play(); }, 4600 + reasons.length * 3000 + 6500);
-    });
+    }); }, 700);
   }
 
   function play() {
