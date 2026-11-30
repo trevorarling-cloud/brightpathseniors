@@ -321,50 +321,38 @@
 
   function ringOrigin() {
     if (states[state] === "open") return "50% 50%";
-    if (states[state] === "back") return "95% 50%";
-    return "9% 50%";
+    if (states[state] === "back") return "91.06% 50%";
+    return "8.94% 50%";
   }
 
-  var holeFrac = {
-    cover: { x: 93 / 1040, y: 155 / 1220 },
-    open: { x: 0.462, y: (155 - 40) / 1160 },
-    back: { x: 0.9736, y: (155 - 36) / 1150 }
-  };
+  var holeX = 93 / 1040;
 
-  function faceBox(view, which) {
-    if (which === "open") return view.querySelector(".spread");
-    if (which === "back") return view.querySelector(".sheet-solo");
-    return view.querySelector("img");
+  function faceBox(which) {
+    if (which === "open") return views[1].querySelector(".spread");
+    if (which === "back") return views[2].querySelector(".sheet-solo");
+    return views[0].querySelector("img");
   }
 
-  function holeOf(rect, which) {
-    var frac = holeFrac[which];
-    return { x: rect.left + rect.width * frac.x, y: rect.top + rect.height * frac.y };
+  function measureFace(which) {
+    var idx = which === "cover" ? 0 : which === "open" ? 1 : 2;
+    applyState(idx);
+    var box = faceBox(which).getBoundingClientRect();
+    var page2 = null;
+    var page3 = null;
+    if (which === "open") {
+      page2 = views[1].querySelector(".sheet-right").getBoundingClientRect();
+      page3 = views[1].querySelector(".sheet-left").getBoundingClientRect();
+    }
+    return { box: box, page2: page2, page3: page3 };
   }
 
-  function pinBox(el, rect, readerRect) {
+  function place(el, rect, readerRect) {
     el.style.position = "absolute";
     el.style.margin = "0";
-    el.style.right = "auto";
     el.style.left = (rect.left - readerRect.left) + "px";
     el.style.top = (rect.top - readerRect.top) + "px";
     el.style.width = rect.width + "px";
-  }
-
-  function clearPin(el) {
-    el.style.position = "";
-    el.style.margin = "";
-    el.style.right = "";
-    el.style.left = "";
-    el.style.top = "";
-    el.style.width = "";
-    el.style.zIndex = "";
-    el.style.display = "";
-    el.style.maxWidth = "";
-    el.style.transform = "";
-    el.style.transformOrigin = "";
-    el.style.backfaceVisibility = "";
-    el.style.transformStyle = "";
+    el.style.height = rect.height + "px";
   }
 
   function show(next, animate) {
@@ -381,86 +369,99 @@
     var from = state;
     var fromName = states[from];
     var toName = states[next];
-    var outgoing = views[from];
-    var incoming = views[next];
-    var readerRect = reader.getBoundingClientRect();
-    var outFace = faceBox(outgoing, fromName);
-    var outRect = outFace.getBoundingClientRect();
-    var outViewRect = outgoing.getBoundingClientRect();
     flyers.forEach(function (el) { el.style.visibility = "hidden"; });
-    pinBox(outgoing, outViewRect, readerRect);
-    outgoing.style.display = "block";
-    outgoing.style.zIndex = "4";
-    incoming.style.display = "block";
-    if (toName !== "open") {
-      incoming.style.maxWidth = "460px";
-      incoming.style.margin = "0 auto";
-    }
-    var inViewRect = incoming.getBoundingClientRect();
-    var inFace = faceBox(incoming, toName);
-    var inRect = inFace.getBoundingClientRect();
-    pinBox(incoming, inViewRect, readerRect);
-    incoming.style.zIndex = "1";
-    inRect = inFace.getBoundingClientRect();
-    outRect = outFace.getBoundingClientRect();
-    var outHole = holeOf(outRect, fromName);
-    var inHole = holeOf(inRect, toName);
-    var bottom = Math.max(outRect.bottom, inRect.bottom, outViewRect.bottom, inViewRect.bottom);
-    reader.style.height = (bottom - readerRect.top) + "px";
+    reader.style.visibility = "hidden";
+    var start = measureFace(fromName);
+    var end = measureFace(toName);
+    applyState(from);
+    reader.style.visibility = "";
+    var readerRect = reader.getBoundingClientRect();
+    views[from].style.visibility = "hidden";
 
-    var hinge = outFace;
-    var origin = "8.9% 50%";
+    var flip = document.createElement("div");
+    flip.className = "flipper";
+    var front = document.createElement("div");
+    front.className = "flip-face";
+    var backFace = document.createElement("div");
+    backFace.className = "flip-face flip-back";
+    var origin = (holeX * 100) + "% 50%";
     var angle = -180;
-    if (fromName === "open") origin = "2.5% 50%";
-    if (fromName === "back") { origin = "97.4% 50%"; angle = 180; }
-    var outX = 0;
-    var outY = 0;
-    var inX = 0;
-    var inY = 0;
+    var startRect = start.box;
+    var deltaX = 0;
+    var deltaY = 0;
+    var farFrac = 1 - holeX;
+    var riders = [];
+
     if (fromName === "cover") {
-      hinge = outgoing.querySelector("img");
-      outX = inHole.x - outHole.x;
-      outY = inHole.y - outHole.y;
-      inX = outHole.x - inHole.x;
-      inY = outHole.y - inHole.y;
+      front.appendChild(views[0].querySelector("img").cloneNode(true));
+      backFace.appendChild(views[1].querySelector(".sheet-right").cloneNode(true));
+      var under = views[1].querySelector(".sheet-left").cloneNode(true);
+      under.style.zIndex = "1";
+      place(under, start.box, readerRect);
+      reader.appendChild(under);
+      riders.push(under);
+      deltaX = end.page3.left - start.box.left;
+      deltaY = end.page3.top - start.box.top;
     } else if (fromName === "open") {
-      hinge = outgoing.querySelector(".sheet-left");
+      front.appendChild(views[1].querySelector(".sheet-left").cloneNode(true));
+      backFace.appendChild(views[2].querySelector(".sheet-solo").cloneNode(true));
+      startRect = start.page3;
+      var stay = views[1].querySelector(".sheet-right").cloneNode(true);
+      stay.style.zIndex = "2";
+      place(stay, start.page2, readerRect);
+      reader.appendChild(stay);
+      riders.push(stay);
+      var landLeft = end.box.left;
+      var visualAt = function (dx) { return start.page3.left + dx + (2 * holeX - 1) * start.page3.width; };
+      deltaX = landLeft - visualAt(0);
+      deltaY = end.box.top - start.page3.top;
     } else {
-      hinge = outgoing.querySelector(".sheet-solo");
-      outY = inHole.y - outHole.y;
+      front.appendChild(views[2].querySelector(".sheet-solo").cloneNode(true));
+      backFace.appendChild(views[0].querySelector("img").cloneNode(true));
+      origin = ((1 - holeX) * 100) + "% 50%";
+      angle = 180;
+      farFrac = 1 - holeX;
+      var land = end.box.left;
+      var visualAtBack = function (dx) { return start.box.left + dx + (2 * (1 - holeX) - 1) * start.box.width; };
+      deltaX = land - visualAtBack(0);
+      deltaY = end.box.top - start.box.top;
     }
-    hinge.style.transformOrigin = origin;
-    hinge.style.backfaceVisibility = "hidden";
-    hinge.style.transformStyle = "preserve-3d";
-    var hingeFrac = fromName === "back" ? 0.974 : (fromName === "open" ? 0.975 : 0.911);
-    var far = hinge.getBoundingClientRect().width * hingeFrac;
+
+    place(flip, startRect, readerRect);
+    flip.style.transformOrigin = origin;
+    flip.appendChild(front);
+    flip.appendChild(backFace);
+    reader.appendChild(flip);
+    var far = startRect.width * farFrac;
     var frames = [];
-    var steps = 16;
-    var y0 = fromName === "back" ? outY : 0;
+    var rideFrames = [];
+    var steps = 20;
     for (var i = 0; i <= steps; i++) {
       var t = i / steps;
       var a = angle * t;
+      var u = t < 0.4 ? 0 : t > 0.6 ? 1 : (t - 0.4) / 0.2;
+      u = u * u * (3 - 2 * u);
       var z = -Math.sin(Math.abs(a) * Math.PI / 180) * far;
+      var x = deltaX * u;
+      var y = deltaY * u;
       frames.push({
         offset: t,
-        transform: "translate3d(" + (outX * t) + "px," + (y0 + (outY - y0) * t) + "px," + z.toFixed(2) + "px) rotateY(" + a.toFixed(2) + "deg)"
+        transform: "translate3d(" + x.toFixed(2) + "px," + y.toFixed(2) + "px," + z.toFixed(2) + "px) rotateY(" + a.toFixed(2) + "deg)"
+      });
+      rideFrames.push({
+        offset: t,
+        transform: "translate3d(" + x.toFixed(2) + "px," + y.toFixed(2) + "px,0)"
       });
     }
-    var timing = { duration: 880, easing: "cubic-bezier(.42,0,.2,1)" };
-    var turn = hinge.animate(frames, timing);
-    var ride = inFace.animate([
-      { transform: "translate3d(" + inX + "px," + inY + "px,0)" },
-      { transform: "translate3d(0px,0px,0)" }
-    ], timing);
+    var timing = { duration: 900, easing: "linear" };
+    var turn = flip.animate(frames, timing);
+    var rides = riders.map(function (el) { return el.animate(rideFrames, timing); });
     turn.onfinish = function () {
       turn.cancel();
-      ride.cancel();
-      clearPin(hinge);
-      clearPin(outFace);
-      clearPin(inFace);
-      clearPin(outgoing);
-      clearPin(incoming);
-      incoming.style.clipPath = "";
+      rides.forEach(function (ride) { ride.cancel(); });
+      flip.remove();
+      riders.forEach(function (el) { el.remove(); });
+      views[from].style.visibility = "";
       reader.style.height = "";
       flyers.forEach(function (el) { el.style.visibility = ""; });
       applyState(next);
