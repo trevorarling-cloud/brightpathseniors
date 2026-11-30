@@ -139,7 +139,7 @@ a:focus-visible, .btn:focus-visible, button:focus-visible { outline: 3px solid v
 .lang-note { margin-top: 14px; color: var(--muted); font-size: 17px; }
 
 .booklet-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(230px, 300px); gap: 32px; align-items: center; margin-top: 36px; }
-.booklet { position: relative; min-width: 0; }
+.booklet { position: relative; min-width: 0; perspective: 1600px; }
 .orbit { position: absolute; z-index: 1; pointer-events: none; }
 .flyer { position: absolute; inset: 0; z-index: 1; pointer-events: none; transform-style: preserve-3d; }
 .flyer.is-held { visibility: hidden; }
@@ -148,19 +148,23 @@ a:focus-visible, .btn:focus-visible, button:focus-visible { outline: 3px solid v
 .booklet-row[data-state="open"] .flyer .face-open { display: block; }
 .booklet-row[data-state="back"] .flyer .face-back { display: block; }
 .flyer .sheet-solo { max-width: none; width: 100%; margin: 0; }
-.reader { position: relative; z-index: 2; cursor: pointer; outline: none; margin: 0 auto; max-width: 640px; padding-bottom: 54px; touch-action: manipulation; }
+.reader { position: relative; z-index: 2; cursor: pointer; outline: none; margin: 0 auto; max-width: 640px; padding-bottom: 54px; touch-action: manipulation; perspective: 1400px; }
 .reader:focus-visible { outline: 3px solid var(--gold); outline-offset: 8px; }
 .reader-view { display: none; transform-style: preserve-3d; }
 .booklet-row[data-state="cover"] .is-cover,
 .booklet-row[data-state="back"] .is-back { display: block; max-width: 460px; margin: 0 auto; }
 .booklet-row[data-state="open"] .is-open { display: block; }
-.spread { position: relative; width: 100%; aspect-ratio: 1764 / 1150; }
-.spread .sheet { position: absolute; top: 0; height: 100%; }
-.spread .sheet-right { left: 0; width: 46.939%; z-index: 1; }
-.spread .sheet-left { right: 0; width: 53.741%; overflow: hidden; }
-.spread .sheet-right .slice-spine { display: none; }
-.spread .sheet-right .slice-outer { width: 9.179%; }
-.spread .sheet-right .slice-body { width: 90.821%; }
+.spread { position: relative; width: 100%; aspect-ratio: 976 / 640; }
+.spread .sheet { position: absolute; top: 0; height: 100%; width: 55.2%; }
+.spread .sheet-right { left: 0; z-index: 1; }
+.spread .sheet-left { right: 0; overflow: hidden; }
+.spread .sheet-right .slice-outer { display: none; }
+.spread .sheet-right .slice-body { width: 84.836%; }
+.spread .sheet-right .slice-spine { width: 15.164%; }
+.spread .sheet-right .slice img { height: calc(1220 / 1160 * 100%); top: calc(-40 / 1160 * 100%); }
+.spread .slice-body img { width: calc(1040 / 828 * 100%); left: calc(-186 / 828 * 100%); }
+.spread .slice-spine img { width: calc(1040 / 148 * 100%); left: calc(-38 / 148 * 100%); }
+.spread .sheet-left img { position: absolute; max-width: none; width: calc(1040 / 976 * 100%); height: calc(1220 / 1160 * 100%); left: calc(-38 / 976 * 100%); top: calc(-40 / 1160 * 100%); }
 .sheet-right, .sheet-solo { display: flex; width: 100%; }
 .sheet-solo { max-width: 420px; margin: 0 auto; aspect-ratio: 948 / 1150; overflow: visible; }
 .slice { position: relative; overflow: hidden; height: 100%; }
@@ -172,8 +176,6 @@ a:focus-visible, .btn:focus-visible, button:focus-visible { outline: 3px solid v
 .slice-outer img { width: calc(1040 / 94 * 100%); left: calc(-922 / 94 * 100%); }
 .slice-body img { width: calc(1040 / 734 * 100%); left: calc(-188 / 734 * 100%); }
 .slice-spine img { width: calc(1040 / 120 * 100%); left: calc(-68 / 120 * 100%); }
-.spread .sheet-right .slice-outer img { width: calc(1040 / 76 * 100%); left: calc(-940 / 76 * 100%); }
-.spread .sheet-right .slice-body img { width: calc(1040 / 752 * 100%); left: calc(-188 / 752 * 100%); }
 .sheet-left img { position: absolute; max-width: none; width: calc(1040 / 948 * 100%); height: calc(1220 / 1150 * 100%); left: calc(-68 / 948 * 100%); top: calc(-36 / 1150 * 100%); }
 .is-cover > img { width: 100%; height: auto; object-fit: contain; background: transparent; }
 .tap-hint { position: absolute; left: 50%; bottom: 6px; z-index: 5; display: flex; align-items: center; justify-content: center; gap: 8px; width: max-content; max-width: 96%; margin: 0; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; color: var(--navy); font-size: 22px; font-weight: 700; line-height: 1.15; text-align: center; pointer-events: none; text-shadow: 0 0 6px #fff, 0 0 2px #fff, 1px 1px 0 #fff; opacity: 0; transform: translateX(-50%); }
