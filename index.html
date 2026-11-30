@@ -279,8 +279,8 @@
     });
     blocked.sort(function (a, b) { return a.top - b.top; });
     var bands = [];
-    var y = 6;
-    var limit = Math.max(6, pageH - hintH - 6);
+    var y = 8;
+    var limit = Math.max(8, pageH - hintH - 8);
     blocked.forEach(function (band) {
       var room = band.top - hintH;
       if (room >= y) bands.push({ top: y, bottom: room });
@@ -292,6 +292,13 @@
     var span = Math.max(0, pick.bottom - pick.top);
     var step = hintSpot % 4;
     var top = pick.top + Math.min(span, 14) * (step / 3);
+    if (pick.bottom >= 72) top = Math.max(top, Math.min(72 + step * 10, pick.bottom));
+    var sec = document.getElementById("packet");
+    var head = document.querySelector(".site-header");
+    if (sec && head) {
+      var floor = Math.max(sec.getBoundingClientRect().top + 12, head.getBoundingClientRect().bottom + 12);
+      if (box.top + top < floor) top += floor - (box.top + top);
+    }
     var left = 8 + step * 3;
     var overflow = (box.right + left + hintW) - (window.innerWidth - 16);
     if (overflow > 0) left = Math.max(6, left - overflow);
@@ -375,6 +382,7 @@
     el.style.transformOrigin = "8.94230769% 50%";
     el.style.zIndex = String(z);
     el.style.visibility = visible ? "visible" : "hidden";
+    el.style.opacity = "1";
     el.classList.remove("is-turning");
   }
 
@@ -384,6 +392,8 @@
   }
 
   function restack() {
+    var page2Face = sheetA.querySelector(".face-left");
+    if (page2Face) page2Face.style.opacity = "1";
     if (state === 0) {
       paintSheet(sheetA, 0, 3, true);
       paintSheet(sheetB, 0, 1, false);
@@ -497,6 +507,8 @@
     stopAnims(sheetA);
     stopAnims(sheetB);
     paintSheet(sheetA, -180, 2, true);
+    var page2Face = sheetA.querySelector(".face-left");
+    if (page2Face) page2Face.style.opacity = dir > 0 ? "1" : "0";
     paintSheet(sheetB, dir > 0 ? 0 : -180, 4, true);
     showFaces(true, true);
     if (reduce) {
@@ -516,10 +528,22 @@
     });
     var anim = sheetB.animate(frames, { duration: 900, easing: "linear", fill: "forwards" });
     var noted = false;
+    function leftOpacity(t) {
+      if (dir > 0) {
+        if (t <= 0.78) return 1;
+        if (t >= 0.97) return 0;
+        return 1 - (t - 0.78) / 0.19;
+      }
+      if (t <= 0.03) return 0;
+      if (t >= 0.22) return 1;
+      return (t - 0.03) / 0.19;
+    }
     function tick() {
       if (!anim || anim.playState === "finished" || anim.playState === "idle") return;
       var dur = anim.effect.getComputedTiming().duration || 900;
       var t = (anim.currentTime || 0) / dur;
+      var page2 = sheetA.querySelector(".face-left");
+      if (page2) page2.style.opacity = String(leftOpacity(t));
       if (!noted && dir > 0 && t >= 0.5) {
         noted = true;
         placeNotes(2);
@@ -528,6 +552,7 @@
     }
     requestAnimationFrame(tick);
     anim.onfinish = function () {
+      stopAnims(sheetA);
       stopAnims(sheetB);
       commitStage(dest);
       done();
