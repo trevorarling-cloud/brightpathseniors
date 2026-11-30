@@ -391,21 +391,23 @@
     var origin = (hinge * 100) + "% 50%";
     flip.style.transformOrigin = origin;
     backFace.style.transformOrigin = origin;
+    if (fromName === "open") {
+      var shade = document.createElement("div");
+      shade.style.position = "absolute";
+      shade.style.top = "0";
+      shade.style.bottom = "0";
+      shade.style.left = (holeX * 2 * 100) + "%";
+      shade.style.width = ((1 - holeX * 2) * 100) + "%";
+      shade.style.background = "#faf7f1";
+      shade.style.transform = "rotateY(180deg)";
+      shade.style.transformOrigin = "50% 50%";
+      shade.style.backfaceVisibility = "hidden";
+      shade.style.pointerEvents = "none";
+      flip.appendChild(shade);
+    }
     flip.appendChild(front);
     flip.appendChild(backFace);
-    var clip = document.createElement("div");
-    clip.className = "turn-clip";
-    clip.style.position = "absolute";
-    clip.style.top = "0";
-    clip.style.height = "calc(var(--page) * 1220 / 1040)";
-    clip.style.left = "-2400px";
-    clip.style.width = "calc(100% + 2400px)";
-    clip.style.overflow = "hidden";
-    clip.style.pointerEvents = "none";
-    clip.style.zIndex = "4";
-    flip.style.left = "calc(" + flip.style.left + " + 2400px)";
-    clip.appendChild(flip);
-    reader.appendChild(clip);
+    reader.appendChild(flip);
 
     var frames = [];
     var steps = 20;
@@ -430,7 +432,7 @@
     requestAnimationFrame(watchTurn);
     turn.onfinish = function () {
       turn.cancel();
-      clip.remove();
+      flip.remove();
       parked.forEach(function (el) { el.remove(); });
       views[from].style.visibility = "";
       flyers.forEach(function (el) { el.style.visibility = ""; });
