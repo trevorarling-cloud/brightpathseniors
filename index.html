@@ -374,9 +374,10 @@
       backFace.appendChild(page2);
       var page3 = views[1].querySelector(".sheet-left").cloneNode(true);
       page3.style.zIndex = "1";
-      slotStyle(page3, "right");
+      slotStyle(page3, "left");
       reader.appendChild(page3);
       parked.push(page3);
+      side = "left";
     } else if (fromName === "open") {
       front.appendChild(views[1].querySelector(".sheet-left").cloneNode(true));
       var backSheet = views[2].querySelector(".sheet-solo").cloneNode(true);
@@ -389,14 +390,14 @@
       slotStyle(stay, "left");
       reader.appendChild(stay);
       parked.push(stay);
+      side = "right";
     } else {
       front.appendChild(views[2].querySelector(".sheet-solo").cloneNode(true));
-      var coverImg = views[0].querySelector("img").cloneNode(true);
-      coverImg.style.left = (((1 - holeX) - holeX) * 100) + "%";
-      coverImg.style.right = "auto";
-      coverImg.style.width = "100%";
-      coverImg.style.height = "100%";
-      backFace.appendChild(coverImg);
+      var coverUnder = views[0].querySelector("img").cloneNode(true);
+      coverUnder.style.zIndex = "1";
+      slotStyle(coverUnder, "left");
+      reader.appendChild(coverUnder);
+      parked.push(coverUnder);
       hinge = 1 - holeX;
       angle = 180;
       side = "left";
@@ -410,17 +411,14 @@
     flip.appendChild(backFace);
     reader.appendChild(flip);
 
-    var pageW = flip.offsetWidth;
-    var far = pageW * (1 - holeX);
     var frames = [];
     var steps = 20;
     for (var i = 0; i <= steps; i++) {
       var t = i / steps;
       var a = angle * t;
-      var z = -Math.sin(Math.abs(a) * Math.PI / 180) * far;
       frames.push({
         offset: t,
-        transform: "translate3d(0,0," + z.toFixed(2) + "px) rotateY(" + a.toFixed(2) + "deg)"
+        transform: "rotateY(" + a.toFixed(2) + "deg)"
       });
     }
     var turn = flip.animate(frames, { duration: 900, easing: "linear" });
