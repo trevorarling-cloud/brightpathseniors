@@ -188,14 +188,14 @@ ul, ol { list-style: none; }
 .is-writing .ios-send { display: grid; }
 .ios-home { position: relative; z-index: 2; display: block; flex: none; width: 138px; height: 5px; margin: 32px auto 8px; border-radius: 3px; background: #fff; }
 mark { background: none; color: inherit; }
-/* Once the thread is done, the scammer's texts turn red, each gets a flag, and the notes beside the phone explain why. */
+/* Each scammer's text turns red with a flag, and the note beside the phone explains why. site.js adds is-flagged as each one arrives. */
 .flag { display: none; align-items: center; gap: 5px; margin: 5px 0 2px 4px; font-size: 13px; line-height: 16px; font-weight: 600; color: #ff8a80; }
 .flag svg { width: 10px; height: 12px; fill: none; }
 .line-them p, .line-them p::before { transition: background-color .5s, color .5s; }
-[data-call="end"] .flag { display: flex; }
-[data-call="end"] .line-them p { background: #5a1a17; color: #e9c4c1; }
-[data-call="end"] .line-them p::before { background: #5a1a17; }
-[data-call="end"] mark { font-weight: 600; color: #fff; }
+.is-flagged .flag { display: flex; }
+.line-them.is-flagged p { background: #5a1a17; color: #e9c4c1; }
+.line-them.is-flagged p::before { background: #5a1a17; }
+.is-flagged mark { font-weight: 600; color: #fff; }
 .tells { display: grid; gap: 18px; margin: 32px 0 0; padding: 0; list-style: none; font-size: 17px; line-height: 23px; }
 .tells li { padding-left: 14px; border-left: 3px solid var(--maroon); }
 .tells b { display: block; font-size: 19px; line-height: 24px; font-weight: 700; color: var(--maroon); }
@@ -211,9 +211,7 @@ mark { background: none; color: inherit; }
   .tells q { display: none; }
   .tells li::before { content: ""; position: absolute; top: 50%; right: calc(100% + 8px); width: calc(102px * var(--s) + 28px); height: 2px; margin-top: -1px; background: linear-gradient(to left, var(--maroon) 28px, #c9544c 28px); }
   .tells li::after { content: ""; position: absolute; top: 50%; right: calc(100% + 32px + 102px * var(--s)); width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: #ff8a80; }
-  [data-call="end"] .tells li { opacity: 1; transition: opacity .5s .6s; }
-  [data-call="end"] .tells li:nth-child(2) { transition-delay: 1.4s; }
-  [data-call="end"] .tells li:nth-child(3) { transition-delay: 2.2s; }
+  .tells li.is-flagged { opacity: 1; transition: opacity .3s .15s, top .38s cubic-bezier(.25, .9, .3, 1); }
 }
 @media (max-width: 1120px) { .scene { grid-template-columns: minmax(0, 1fr); } }
 .phone { box-shadow: 0 0 0 1px rgba(255, 255, 255, .2), 0 50px 90px -40px rgba(19, 36, 63, .55), 0 20px 40px -24px rgba(19, 36, 63, .4); }

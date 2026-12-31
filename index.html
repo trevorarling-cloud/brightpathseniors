@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400..700&amp;family=Source+Serif+4:opsz,wght@8..60,400..700&amp;display=swap">
-  <link rel="stylesheet" href="css/style.css?v=51">
+  <link rel="stylesheet" href="css/style.css?v=52">
 </head>
 <body class="page-index">
 <a class="skip-link" href="#main">Skip to main content</a>
@@ -47,8 +47,8 @@
   <section class="scene" data-call="end" aria-labelledby="spot-title">
     <div class="scene-stage">
       <div class="phone-note">
-        <h2>An example from our workshop</h2>
-        <p>A scammer texts pretending to be a grandson in trouble. The texts in red are the warning signs residents learn to spot.</p>
+        <h2>We help residents spot the scam</h2>
+        <p>Here’s an example from our workshop. We go through messages like this together and point out each red flag.</p>
       </div>
       <div class="phone-side">
       <div class="phone-fit"><div class="phone">
@@ -61,11 +61,11 @@
 </div>
         <ol class="lines">
           <li class="ios-when" aria-hidden="true"><b>Today</b> 9:12 PM</li>
-          <li class="line line-them"><span>Texter</span><p>Grandma? I need your help. <mark data-clue="story">I’m in trouble.</mark></p><b class="flag"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M1.2 1v12.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M2 1.4h9L8.7 4.6 11 7.8H2z" fill="currentColor"/></svg>Flagged</b></li>
+          <li class="line line-them is-flagged"><span>Texter</span><p>Grandma? I need your help. <mark data-clue="story">I’m in trouble.</mark></p><b class="flag"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M1.2 1v12.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M2 1.4h9L8.7 4.6 11 7.8H2z" fill="currentColor"/></svg>Flagged</b></li>
           <li class="line line-me"><span>Grandma</span><p>What happened?</p></li>
-          <li class="line line-them"><span>Texter</span><p><mark data-clue="story">I messed up.</mark> <mark data-clue="secret">Please don’t tell Mom.</mark></p><b class="flag"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M1.2 1v12.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M2 1.4h9L8.7 4.6 11 7.8H2z" fill="currentColor"/></svg>Flagged</b></li>
+          <li class="line line-them is-flagged"><span>Texter</span><p><mark data-clue="story">I messed up.</mark> <mark data-clue="secret">Please don’t tell Mom.</mark></p><b class="flag"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M1.2 1v12.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M2 1.4h9L8.7 4.6 11 7.8H2z" fill="currentColor"/></svg>Flagged</b></li>
           <li class="line line-me"><span>Grandma</span><p>Are you okay?</p><small aria-hidden="true"><b>Read</b> 9:12 PM</small></li>
-          <li class="line line-them"><span>Texter</span><p>I’m okay, but <mark data-clue="ask">I need the money right now.</mark> Please, Grandma.</p><b class="flag"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M1.2 1v12.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M2 1.4h9L8.7 4.6 11 7.8H2z" fill="currentColor"/></svg>Flagged</b></li>
+          <li class="line line-them is-flagged"><span>Texter</span><p>I’m okay, but <mark data-clue="ask">I need the money right now.</mark> Please, Grandma.</p><b class="flag"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M1.2 1v12.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M2 1.4h9L8.7 4.6 11 7.8H2z" fill="currentColor"/></svg>Flagged</b></li>
           <li class="typing" aria-hidden="true"><i></i><i></i><i></i></li>
         </ol>
         <div class="ios-input" aria-hidden="true"><i class="ios-plus"></i><span><em>Text Message • RCS</em><svg class="ios-wave" viewBox="0 0 19 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M1 7.5v3"/><path d="M4.4 5.0v8"/><path d="M7.8 2.5v13"/><path d="M11.2 0.5v17"/><path d="M14.6 4.0v10"/><path d="M18 6.5v5"/></svg><i class="ios-send"><svg viewBox="0 0 12 14"><path d="M6 13V1.5M1.5 6 6 1.5 10.5 6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i></span></div>
@@ -73,9 +73,9 @@
       </div>
       </div></div>
       <ul class="tells">
-        <li><b>It scares you</b><q>I’m in trouble.</q>A sudden emergency makes you act before you think.</li>
-        <li><b>It asks for a secret</b><q>Please don’t tell Mom.</q>Keeping it quiet stops you from checking with family.</li>
-        <li><b>It rushes you for money</b><q>I need the money right now.</q>Hurrying leaves you no time to check who it is.</li>
+        <li class="is-flagged"><b>It scares you</b><q>I’m in trouble.</q>A sudden emergency makes you act before you think.</li>
+        <li class="is-flagged"><b>It asks for a secret</b><q>Please don’t tell Mom.</q>Keeping it quiet stops you from checking with family.</li>
+        <li class="is-flagged"><b>It rushes you for money</b><q>I need the money right now.</q>Hurrying leaves you no time to check who it is.</li>
       </ul>
       </div>
     </div>
@@ -167,7 +167,7 @@
 <script src="js/ScrollTrigger.min.js"></script>
 <script src="js/SplitText.min.js"></script>
 <script src="js/lenis.min.js"></script>
-<script src="js/site.js?v=51"></script>
+<script src="js/site.js?v=52"></script>
 <script src="js/home.js?v=49"></script>
 </body>
 </html>

@@ -69,7 +69,7 @@
 
   // The text thread: the page ships with every message shown, so it reads without JavaScript or motion.
   // With motion on, it plays like Messages: a typing bubble grows and fades into
-  // each incoming text, replies are typed on the keyboard and fly up from the box, then the scam texts are flagged, and it repeats.
+  // each incoming text, replies are typed on the keyboard and fly up from the box, each scam text is flagged as it arrives, and it repeats.
   var scene = document.querySelector("[data-call]");
   if (scene && scene.animate && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     var thread = scene.querySelector(".lines");
@@ -111,7 +111,7 @@
     var suggest = function (list) { words.forEach(function (word, i) { word.textContent = list[i] || ""; }); };
     var press = async function (key) {
       key.classList.add("is-down");
-      await wait(85);
+      await wait(50);
       key.classList.remove("is-down");
     };
 
@@ -121,6 +121,8 @@
 
     var wait = function (ms) { return new Promise(function (done) { setTimeout(done, ms); }); };
     var down = function (y) { return "translateY(" + y + "px)"; };
+    var scams = Array.from(thread.querySelectorAll(".line-them"));
+    var notes = scene.querySelectorAll(".tells li");
     // Makes a change to the thread, then slides everything already on screen from where it was to where it is now.
     var slide = function (change) {
       var items = Array.from(thread.children).filter(function (item) { return item !== typing && item.offsetHeight; });
@@ -130,12 +132,16 @@
         var moved = tops[i] - item.offsetTop;
         if (moved) item.animate([{ transform: down(moved) }, { transform: "none" }], glide);
       });
+      // Keeps each note level with its text (12 is the phone's frame).
+      scams.forEach(function (line, i) {
+        if (line.offsetHeight) notes[i].style.setProperty("--y", 12 + line.offsetTop + line.querySelector("p").offsetHeight / 2 + "px");
+      });
     };
 
     var receive = async function (line) {
       slide(function () { thread.appendChild(typing); typing.classList.add("is-on"); });
       typing.animate([{ opacity: 0, transform: "scale(.3)" }, { opacity: 1, transform: "none" }], { duration: 300, easing: "ease-out" });
-      await wait(1300);
+      await wait(700);
       var from = typing.offsetTop;
       slide(function () { typing.style.position = "absolute"; line.classList.add("is-shown"); });
       var top = line.offsetTop;
@@ -144,7 +150,10 @@
       await typing.animate([{ opacity: 1, transform: down(from - top) }, { opacity: 0, transform: down((from - top) / 4) }], { duration: 190 }).finished;
       typing.classList.remove("is-on");
       typing.style.position = typing.style.top = "";
-      await wait(900);
+      await wait(350);
+      slide(function () { line.classList.add("is-flagged"); });
+      notes[scams.indexOf(line)].classList.add("is-flagged");
+      await wait(1200);
     };
 
     var send = async function (line) {
@@ -153,13 +162,13 @@
       keys.classList.add("is-caps");
       suggest(["I", "The", "I’m"]);
       scene.classList.add("has-keys");
-      await wait(650);
+      await wait(450);
       for (var n = 0; n < text.length; n++) {
         var letter = text[n];
         if (letter === "?") {
           await press(board.querySelector(".is-switch"));
           layOut("symbols");
-          await wait(120);
+          await wait(70);
         }
         var key = press(board.querySelector('[data-key="' + letter.toLowerCase() + '"]'));
         box.classList.add("is-writing");
@@ -168,9 +177,9 @@
         suggest(typed ? ["“" + typed + "”", text.split(" ")[draft.textContent.split(" ").length - 1].replace("?", "")] : []);
         await key;
         keys.classList.remove("is-caps");
-        await wait(45);
+        await wait(15);
       }
-      await wait(300);
+      await wait(200);
       box.classList.remove("is-writing");
       draft.textContent = hint;
       layOut("letters");
@@ -178,24 +187,25 @@
       suggest(["I", "The", "I’m"]);
       slide(function () { receipt.hidden = true; line.classList.add("is-shown"); });
       line.animate([{ opacity: 0.4, transform: down(box.offsetTop - lift - line.offsetTop) + " scale(1.12)" }, { opacity: 1, offset: 0.4 }, { opacity: 1, transform: "none" }], glide);
-      await wait(800);
+      await wait(450);
       slide(function () { line.appendChild(receipt); receipt.hidden = false; });
       receipt.animate([{ opacity: 0, transform: "scale(.5)" }, { opacity: 1, transform: "none" }], glide);
-      await wait(400);
+      await wait(250);
       scene.classList.remove("has-keys");
-      await wait(600);
+      await wait(400);
     };
 
-    // Plays the thread, holds the flags long enough to read the notes, then starts over.
+    // Plays the thread, holds the end long enough to read the notes, then starts over.
     var run = async function () {
       for (;;) {
         scene.setAttribute("data-call", "ring");
         receipt.hidden = true;
-        lines.forEach(function (line) { line.classList.remove("is-shown"); });
-        await wait(500);
+        lines.forEach(function (line) { line.classList.remove("is-shown", "is-flagged"); });
+        notes.forEach(function (note) { note.classList.remove("is-flagged"); });
+        await wait(400);
         for (var i = 0; i < lines.length; i++) await (lines[i].classList.contains("line-them") ? receive : send)(lines[i]);
-        slide(function () { scene.setAttribute("data-call", "end"); });
-        await wait(11000);
+        scene.setAttribute("data-call", "end");
+        await wait(6000);
         await thread.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250 }).finished;
       }
     };
