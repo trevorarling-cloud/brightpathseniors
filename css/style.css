@@ -305,7 +305,7 @@ mark { background: none; color: inherit; }
 /* Packet */
 .packet-section { background: var(--mist); overflow-x: clip; }
 .packet-side { position: relative; z-index: 2; } /* the closed packet slides left inside a wider box; keep the language buttons clickable above it */
-.packet-pin { --page: min(600px, calc((100vh - 260px) * 1040 / 1220), calc((100vw - 2 * var(--pad) - 470px) * 1040 / 1894)); display: grid; grid-template-columns: 400px minmax(0, 1fr); gap: 70px; align-items: start; padding: var(--gap) var(--pad); }
+.packet-pin { --page: min(600px, calc((100vh - 260px) * 1040 / 1220), calc((100vw - 2 * var(--pad) - 470px) * 1040 / 1948)); display: grid; grid-template-columns: 400px minmax(0, 1fr); gap: 70px; align-items: start; padding: var(--gap) var(--pad); }
 .packet-side h2 { font-size: clamp(34px, min(3.4vw, 6.4vh), 52px); }
 .packet-notes { margin-top: clamp(18px, 3vh, 32px); }
 .packet-notes { padding: 22px 24px 24px; border-radius: var(--card); background: #fff; box-shadow: var(--shadow); }
@@ -323,19 +323,20 @@ mark { background: none; color: inherit; }
 .lang-pick button[aria-pressed="true"] { background: var(--navy); color: #fff; }
 .lang-pick :focus-visible { outline-offset: -6px; }
 .lang-pick [aria-pressed="true"]:focus-visible { outline-color: #fff; }
-.lang-note { margin-top: 10px; font-size: 17px; line-height: 1.4; color: var(--quiet); }
+.lang-note { margin-top: 14px; font-size: 19px; line-height: 1.45; }
+.lang-note a { display: inline-block; color: var(--maroon); font-weight: 600; text-underline-offset: 4px; }
 .booklet { position: relative; display: flex; flex-direction: column; align-items: center; }
-/* Packet. Each sheet turns around its binder holes, 93px into a 1040px wide page image. */
-.reader { position: relative; flex: none; width: calc(var(--page) * 1894 / 1040); height: calc(var(--page) * 1220 / 1040); cursor: pointer; touch-action: pan-y; user-select: none; -webkit-user-select: none; perspective: 2400px; transform: translateX(calc(var(--page) * -.4255)); }
-.sheet-node { position: absolute; top: 0; left: calc(var(--page) * 854 / 1040); width: var(--page); height: 100%; transform-style: preserve-3d; transform-origin: 8.94230769% 50%; }
+/* Packet. The rings are circles centered 66px into a 1040px wide page image. The holes, at 93px, ride along them. */
+.reader { position: relative; flex: none; width: calc(var(--page) * 1948 / 1040); height: calc(var(--page) * 1220 / 1040); cursor: pointer; touch-action: pan-y; user-select: none; -webkit-user-select: none; perspective: 2400px; transform: translateX(calc(var(--page) * -.4514)); }
+.sheet-node { position: absolute; top: 0; left: calc(var(--page) * 908 / 1040); width: var(--page); height: 100%; transform-style: preserve-3d; transform-origin: 6.34615385% 50%; }
 .sheet-a { z-index: 1; }
 .sheet-b { z-index: 0; visibility: hidden; }
 .leaf-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .leaf-face img { position: absolute; max-width: none; height: 100%; pointer-events: none; }
 .face-right img { width: 100%; }
-.face-left { transform: rotateY(180deg); transform-origin: 8.94230769% 50%; }
+.face-left { transform: rotateY(180deg); transform-origin: 6.34615385% 50%; }
 /* The photos have their holes on the left. Back pages need them on the right, so the two margins are mirrored and swapped. */
-.face-left .sheet { position: absolute; top: 0; left: calc((2 * 93 / 1040 - 1) * 100%); width: 100%; height: 100%; display: flex; }
+.face-left .sheet { position: absolute; top: 0; left: calc((2 * 66 / 1040 - 1) * 100%); width: 100%; height: 100%; display: flex; }
 .slice { position: relative; overflow: hidden; height: 100%; }
 .slice-outer { width: 11.3461538%; }
 .slice-body { width: 70.5769231%; }
@@ -347,6 +348,16 @@ mark { background: none; color: inherit; }
 .face-right::after, .face-left .sheet::after { content: ""; position: absolute; inset: 3.4% 3.9% 3.4% 6.9%; border-radius: 6px; background: linear-gradient(to right, rgba(19, 36, 63, .42), rgba(19, 36, 63, .1)); opacity: var(--shade, 0); pointer-events: none; }
 .face-left .sheet::after { inset: 3.4% 6.9% 3.4% 3.9%; background: linear-gradient(to left, rgba(19, 36, 63, .42), rgba(19, 36, 63, .1)); }
 .leaf-face img { filter: drop-shadow(0 1px 1px rgba(19, 36, 63, .12)); }
+/* Real holes: cut through every page where the pictures have them, so whatever is behind shows. */
+.face-right { --holes: radial-gradient(circle at 8.9423% 12.8689%, #0000 calc(var(--page) * .0104), #000 calc(var(--page) * .0111)), radial-gradient(circle at 8.9423% 50%, #0000 calc(var(--page) * .0104), #000 calc(var(--page) * .0111)), radial-gradient(circle at 8.9423% 87.377%, #0000 calc(var(--page) * .0104), #000 calc(var(--page) * .0111)); }
+.face-left .sheet { --holes: radial-gradient(circle at 91.0577% 12.8689%, #0000 calc(var(--page) * .0104), #000 calc(var(--page) * .0111)), radial-gradient(circle at 91.0577% 50%, #0000 calc(var(--page) * .0104), #000 calc(var(--page) * .0111)), radial-gradient(circle at 91.0577% 87.377%, #0000 calc(var(--page) * .0104), #000 calc(var(--page) * .0111)); }
+.face-right, .face-left .sheet { -webkit-mask: var(--holes); mask: var(--holes); -webkit-mask-composite: source-in; mask-composite: intersect; }
+.face-right img, .face-left .slice { z-index: -1; }
+.face-right::before, .face-left .sheet::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 8.9423% 12.8689%, #8b94a3 calc(var(--page) * .0116), #8b94a300 calc(var(--page) * .014)), radial-gradient(circle at 8.9423% 50%, #8b94a3 calc(var(--page) * .0116), #8b94a300 calc(var(--page) * .014)), radial-gradient(circle at 8.9423% 87.377%, #8b94a3 calc(var(--page) * .0116), #8b94a300 calc(var(--page) * .014)); pointer-events: none; }
+.face-left .sheet::before { background: radial-gradient(circle at 91.0577% 12.8689%, #8b94a3 calc(var(--page) * .0116), #8b94a300 calc(var(--page) * .014)), radial-gradient(circle at 91.0577% 50%, #8b94a3 calc(var(--page) * .0116), #8b94a300 calc(var(--page) * .014)), radial-gradient(circle at 91.0577% 87.377%, #8b94a3 calc(var(--page) * .0116), #8b94a300 calc(var(--page) * .014)); }
+.rings { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.rings-front { z-index: 5; }
+.rings-back { z-index: -1; }
 .turn-controls { position: relative; display: grid; grid-template-columns: 1fr 150px 1fr; align-items: center; width: min(480px, 100%); margin-top: 18px; }
 .turn-controls button { min-height: 52px; border: 1px solid var(--navy); border-radius: var(--radius); background: #fff; color: var(--navy); font: 600 19px/1.2 var(--body); cursor: pointer; transition: background-color .2s, color .2s; }
 .turn-controls [data-turn="next"] { background: var(--navy); color: #fff; }
@@ -502,10 +513,11 @@ fieldset input { width: 22px; height: 22px; }
   .member-photo { height: 40vw; }
   .spot { grid-template-columns: minmax(0, 1fr) 320px; }
   .spot-why { grid-column: 1 / -1; min-height: 340px; }
-  .packet-pin { --page: min(520px, calc((100vw - 2 * var(--pad)) * 1040 / 1894)); grid-template-columns: minmax(0, 1fr); min-height: 0; gap: 36px; padding: var(--gap) var(--pad); }
+  .packet-pin { --page: min(520px, calc((100vw - 2 * var(--pad)) * 1040 / 1948)); grid-template-columns: minmax(0, 1fr); min-height: 0; gap: 36px; padding: var(--gap) var(--pad); }
   .packet-side { display: contents; }
   .packet-side h2 { order: 0; font-size: clamp(36px, 6vw, 52px); }
   .lang-pick { order: 1; margin: 0; }
+  .lang-note { order: 1; margin: -20px 0 0; }
 
   .booklet { order: 3; }
   .packet-notes { order: 4; margin: 0; }
@@ -541,7 +553,7 @@ fieldset input { width: 22px; height: 22px; }
 }
 /* Phones show one packet page at a time, close to full width. */
 @media (max-width: 600px) {
-  .packet-pin { --page: min(460px, calc((100vw - 40px) * 1040 / 929)); }
+  .packet-pin { --page: min(460px, calc((100vw - 40px) * 1040 / 945)); }
   .lang-pick { display: grid; grid-template-columns: 1fr 1fr; }
   .lang-pick button:nth-child(odd) { border-left: 0; }
   .lang-pick button:nth-child(n+3) { border-top: 1px solid var(--navy); }

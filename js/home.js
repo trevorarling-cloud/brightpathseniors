@@ -65,8 +65,8 @@
     };
 
     // a and b: how far each sheet has turned, 0 to 1. x: sideways shift in page widths.
-    // 0.4255 is the distance from the binder holes to the middle of a page.
-    var HALF = 0.4255;
+    // 0.4514 is the distance from the middle of the rings to the middle of a page.
+    var HALF = 0.4514;
     var wide = [
       { v: { a: 0, b: 0, x: -HALF }, pages: [1], label: "Cover" },
       { v: { a: 1, b: 0, x: 0 }, pages: [2, 3], label: "Pages 2 and 3" },
@@ -87,7 +87,55 @@
     var scroller = null; // set while page scrolling drives the packet
     var goal = 0;
 
+    // Three metal rings, drawn in page image pixels. Each is a circle seen from the front:
+    // the front half lies over the pages, the back half behind them.
+    var RING = 27; // from the middle of the ring to a hole
+    // Polished metal: a soft shadow, then bands from dark edge to bright highlight. Color, width, up or down.
+    var STROKES = [
+      ["rgba(19,36,63,.07)", 14, 4], ["rgba(19,36,63,.09)", 11, 3.5], ["rgba(19,36,63,.1)", 8, 3],
+      ["#39404b", 10.5, 0], ["url(#ring-steel)", 9, 0], ["#5c6674", 1.8, 1.6], ["#f3f6f9", 1.3, 3.2], ["url(#ring-shine)", 3, -2.1]
+    ];
+    var STEEL = '<linearGradient id="ring-steel" gradientUnits="userSpaceOnUse" x1="943" x2="1005"><stop stop-color="#6d7785"/><stop offset=".22" stop-color="#c3cad4"/><stop offset=".5" stop-color="#e3e8ee"/><stop offset=".78" stop-color="#b4bcc8"/><stop offset="1" stop-color="#6d7785"/></linearGradient>' +
+      '<linearGradient id="ring-shine" gradientUnits="userSpaceOnUse" x1="943" x2="1005"><stop offset=".06" stop-color="#fff" stop-opacity=".25"/><stop offset=".4" stop-color="#fff"/><stop offset=".62" stop-color="#fff"/><stop offset=".94" stop-color="#fff" stop-opacity=".25"/></linearGradient>';
+    function ringLayer(name) {
+      var ns = "http://www.w3.org/2000/svg";
+      var svg = document.createElementNS(ns, "svg");
+      svg.setAttribute("class", "rings " + name);
+      svg.setAttribute("viewBox", "0 0 1948 1220");
+      svg.setAttribute("aria-hidden", "true");
+      if (name === "rings-back") svg.innerHTML = STEEL; // both layers use these colors
+      var paths = STROKES.map(function (stroke) {
+        var path = document.createElementNS(ns, "path");
+        path.setAttribute("stroke", stroke[0]);
+        path.setAttribute("stroke-width", stroke[1]);
+        path.setAttribute("transform", "translate(0 " + stroke[2] + ")");
+        svg.appendChild(path);
+        return path;
+      });
+      reader.appendChild(svg);
+      return paths;
+    }
+    var ringsBack = ringLayer("rings-back");
+    var ringsFront = ringLayer("rings-front");
+    function drawRings(paths, from, to) {
+      var depth = 2400 * 1948 / (reader.offsetWidth || 1000); // the CSS perspective, in image pixels
+      var d = [157, 610, 1066].map(function (y) {
+        var points = [];
+        for (var i = 0; i <= 16; i++) {
+          var angle = (from + (to - from) * i / 16) * Math.PI;
+          var near = depth / (depth - RING * Math.sin(angle));
+          points.push((974 + RING * Math.cos(angle) * near).toFixed(1) + " " + (610 + (y - 610) * near).toFixed(1));
+        }
+        return "M" + points.join("L");
+      }).join("");
+      paths.forEach(function (path) { path.setAttribute("d", d); });
+    }
+
     function render() {
+      // A turning page hides the part of the rings underneath it.
+      var turn = now.b > 0 ? now.b : now.a;
+      if (turn < 0.5) drawRings(ringsFront, turn, 1);
+      else drawRings(ringsFront, 0, turn);
       var bendA = Math.sin(Math.PI * now.a);
       var bendB = Math.sin(Math.PI * now.b);
       reader.style.transform = "translateX(calc(var(--page) * " + now.x + "))";
@@ -193,6 +241,7 @@
       render();
     });
 
+    drawRings(ringsBack, 1, 2);
     describe();
     render();
 
