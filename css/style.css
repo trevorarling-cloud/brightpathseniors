@@ -388,14 +388,17 @@ mark { background: none; color: inherit; }
 
 /* Workshops */
 .run { padding: 0 var(--pad) var(--gap); }
-.run ol { position: relative; max-width: 940px; }
-.path-line { --drawn: 1; position: absolute; left: 10px; top: 14px; bottom: 60px; width: 3px; background: var(--line); }
+.run h2 { margin-bottom: clamp(28px, 3vw, 44px); }
+.run ol { position: relative; }
+.path-line { --drawn: 1; position: absolute; left: 35px; top: 36px; bottom: 72px; width: 3px; background: var(--line); }
 .path-line::after { content: ""; position: absolute; inset: 0; background: var(--gold); transform: scaleY(var(--drawn)); transform-origin: top; }
-.path-stop { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 8px 48px; padding: 0 0 clamp(48px, 5vw, 76px) 60px; }
-.path-stop:last-child { padding-bottom: 0; }
-.path-stop::before { content: ""; position: absolute; left: 0; top: 7px; width: 23px; height: 23px; border-radius: 50%; border: 3px solid var(--maroon); background: var(--maroon); box-shadow: 0 0 0 6px #fff; transition: background-color .3s, border-color .3s; }
-.path-stop.is-waiting::before { background: #fff; border-color: #9aa7bb; }
-.path-stop h2 { font-size: clamp(26px, 2.2vw, 32px); line-height: 1.18; letter-spacing: -.012em; }
+.path-stop { position: relative; display: grid; grid-template-columns: 72px minmax(0, 1fr) minmax(0, 1.2fr); gap: 4px 32px; padding-bottom: 36px; }
+.path-stop:last-child { padding-bottom: 0; background: #fff; } /* hides the line below the last circle */
+.path-time { grid-row: 1 / span 2; width: 72px; height: 72px; display: grid; place-content: center; text-align: center; border: 3px solid var(--maroon); border-radius: 50%; background: var(--maroon); color: #fff; font: 600 26px/1 var(--display); box-shadow: 0 0 0 7px #fff; transition: background-color .3s, color .3s; }
+.path-time small { font: 400 16px/1.1 var(--body); }
+.path-stop.is-waiting .path-time { background: #fff; color: var(--maroon); }
+.path-stop h3 { color: var(--maroon); padding-top: 18px; font-size: clamp(24px, 2vw, 28px); line-height: 1.2; }
+.path-stop p { padding-top: 18px; }
 .detail { padding: var(--gap) var(--pad); background: var(--mist); }
 .detail-list { margin-top: clamp(36px, 4vw, 60px); border-bottom: 1px solid var(--navy); }
 .detail article { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px clamp(28px, 4vw, 64px); padding: 30px 0; border-top: 1px solid var(--navy); }
@@ -517,8 +520,9 @@ fieldset input { width: 22px; height: 22px; }
 
   .hero .btn { flex: 1 1 100%; text-align: center; }
   .facts { gap: 32px; }
-  .offer-list, .host-steps ol, .scam-list li, .detail article, .path-stop, .fields, .footer-main, .spot { grid-template-columns: minmax(0, 1fr); }
-  .path-stop { padding-left: 46px; }
+  .offer-list, .host-steps ol, .scam-list li, .detail article, .fields, .footer-main, .spot { grid-template-columns: minmax(0, 1fr); }
+  .path-stop { grid-template-columns: 72px minmax(0, 1fr); column-gap: 20px; }
+  .path-stop p { grid-column: 2; padding-top: 0; }
   .spot { padding: var(--gap) var(--pad); }
   .verdict { grid-template-columns: 1fr 1fr; }
   .choice { padding: 10px; font-size: 21px; text-align: center; }
@@ -662,14 +666,16 @@ fieldset label:has(:checked) { border-color: var(--maroon); box-shadow: inset 0 
 .request .form-note { padding: 8px 12px 4px; }
 /* The form scrolls inside its own box with a wide scrollbar that is always shown. */
 .request-scroll { height: min(78vh, 820px); min-height: 480px; overflow-y: scroll; overscroll-behavior: contain; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--edge); }
-.request-scroll::-webkit-scrollbar { width: 16px; }
-.request-scroll::-webkit-scrollbar-track { background: #efe5d4; border-radius: 0 10px 10px 0; }
-.request-scroll::-webkit-scrollbar-thumb { background: var(--maroon); border: 3px solid #efe5d4; border-radius: 10px; min-height: 60px; }
-.request-scroll::-webkit-scrollbar-thumb:hover { background: var(--maroon-deep); }
-@supports (-moz-appearance: none) { .request-scroll { scrollbar-color: var(--maroon) #efe5d4; scrollbar-width: auto; } }
+.request-scroll::-webkit-scrollbar { width: 20px; }
+.request-scroll::-webkit-scrollbar-track { background: #ececec; border-radius: 10px; }
+.request-scroll::-webkit-scrollbar-thumb { background: #8a8a8a; border: 3px solid #ececec; border-radius: 10px; min-height: 60px; }
+.request-scroll::-webkit-scrollbar-thumb:hover { background: #6b6b6b; }
+@supports (-moz-appearance: none) { .request-scroll { scrollbar-color: #8a8a8a #ececec; scrollbar-width: auto; } }
 .request-head { padding: clamp(20px, 3vw, 36px) clamp(16px, 3vw, 36px) 16px; border-bottom: 1px solid var(--edge); margin-bottom: 8px; }
 .request-head h2 { font-size: clamp(28px, 2.6vw, 38px); }
 .request-head p { margin-top: 8px; color: var(--quiet); }
+.new-tab { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; margin-top: 14px; color: var(--maroon); font-size: 20px; font-weight: 600; }
+.new-tab svg { flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 @media (max-width: 700px) { .request-form { height: 3950px; } }
 @media (max-width: 460px) { .request-form { height: 4380px; } }
 @media (max-width: 360px) { .request-form { height: 4850px; } }
@@ -690,7 +696,7 @@ fieldset label:has(:checked) { border-color: var(--maroon); box-shadow: inset 0 
 .prose h2 { margin-top: 48px; font-size: clamp(26px, 2.4vw, 34px); }
 .prose h2:first-child { margin-top: 0; }
 .prose p { margin-top: 12px; }
-.prose a, .request-head a { color: var(--maroon); }
+.prose a, .request-head p a { color: var(--maroon); }
 .site-footer .copyright a { color: inherit; }
 
 /* Home hero photo: full strength on the right, fading out only toward the text on the left. */
@@ -726,44 +732,21 @@ fieldset label:has(:checked) { border-color: var(--maroon); box-shadow: inset 0 
 .partner-logo img { width: auto; height: 40px; }
 @media (hover: hover) { .site-footer .partner:hover { text-decoration: underline; } }
 
-/* Workshops: the four scams as tinted cards. */
-.scam-row { padding: var(--gap) var(--pad); }
-.scam-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px 32px; margin-bottom: 36px; }
-.scam-all { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; color: var(--maroon); text-underline-offset: .2em; }
-.scam-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
-.scam-card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px; height: 100%; padding: 40px 24px 32px; border-radius: var(--card); border: 1px solid var(--tone-edge); background: var(--tone); color: var(--navy); text-align: center; text-decoration: none; transition: transform .25s var(--ease), box-shadow .25s var(--ease); }
-.scam-card h3 { font-family: var(--body); font-size: 20px; font-weight: 700; line-height: 1.25; margin: 8px 0 0; color: var(--navy); }
-.scam-card p { color: var(--quiet); font-size: 17px; line-height: 1.45; margin: 0; max-width: 18em; }
-.scam-icon { width: 44px; height: 44px; fill: none; stroke: var(--tone-ink); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-.scam-go { position: absolute; top: 14px; right: 14px; width: 20px; height: 20px; fill: none; stroke: var(--tone-ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; opacity: .7; transition: transform .25s var(--ease), opacity .25s; }
-.tint-1 { --tone: #f6ecef; --tone-edge: #ead6dc; --tone-ink: #601d35; }
-.tint-2 { --tone: #f5eedf; --tone-edge: #e8dbbd; --tone-ink: #7d5f25; }
-.tint-3 { --tone: #ebeff5; --tone-edge: #d6dde8; --tone-ink: #13243f; }
-.tint-4 { --tone: #e9f1ec; --tone-edge: #d2e2d8; --tone-ink: #14573f; }
-@media (hover: hover) {
-  .scam-card:hover { box-shadow: var(--shadow); }
-  .scam-card:hover .scam-go { transform: translate(2px, -2px); opacity: 1; }
-}
-.scam-card:focus-visible { outline: 3px solid var(--navy); outline-offset: 3px; }
-@media (max-width: 1000px) { .scam-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 520px) { .scam-cards { grid-template-columns: minmax(0, 1fr); } .scam-card { padding: 32px 20px 26px; } }
-.detail-cards { margin-top: clamp(36px, 4vw, 60px); }
-.scam-card.is-full { align-items: flex-start; text-align: left; padding: 32px 28px; gap: 12px; }
-.scam-card.is-full h3 { font-size: 22px; margin-top: 4px; }
-.scam-card.is-full .scam-sum { color: var(--navy); font-weight: 600; }
-.scam-card.is-full p { max-width: none; }
-.scam-card.is-full b { display: block; color: var(--tone-ink); font-weight: 700; margin-bottom: 2px; }
-.detail-cards [id^="scam-"] { scroll-margin-top: calc(var(--header) + 24px); }
-/* Scam cards rise in as they scroll into view; each icon draws itself, then tilts on hover. */
+/* Workshops: the four scams, each with a picture of what it looks like. Rows line up across columns. */
+.scam-note { max-width: 40em; margin-top: 16px; font-size: 20px; color: var(--navy); }
+.scam-cards { list-style: none; margin-top: clamp(48px, 4.4vw, 64px); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 28px; }
+.scam-card { display: grid; grid-template-rows: subgrid; grid-row: span 4; row-gap: 14px; align-content: start; scroll-margin-top: calc(var(--header) + 24px); }
+.scam-card h3 { margin-top: 8px; font: 600 24px/1.25 var(--display); color: var(--maroon); }
+.scam-card > p { font-size: 18px; line-height: 1.5; color: var(--navy); }
+@media (max-width: 1240px) { .scam-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 36px; } .scam-card:nth-child(n + 3) { margin-top: 64px; } }
+@media (max-width: 640px) { .scam-cards { grid-template-columns: minmax(0, 1fr); } .scam-card + .scam-card { margin-top: 64px; } }
+.shot-wrap { position: relative; }
+.shot-tag { position: absolute; top: -26px; left: 50%; transform: translateX(-50%); padding: 8px 13px; border-radius: 999px; background: #c4202b; color: #fff; font: 700 16px/1.1 var(--body); white-space: nowrap; box-shadow: 0 2px 4px rgba(69, 20, 42, .25), 0 8px 18px -6px rgba(140, 20, 30, .6); }
+.shot { display: block; width: 100%; height: auto; border: 1px solid #d9d3cb; border-radius: 14px; }
+/* Each scam rises in as it scrolls into view. */
 @media (prefers-reduced-motion: no-preference) {
-  .js .scam-card { opacity: 0; transform: translateY(28px); transition: opacity .7s var(--ease), transform .7s var(--ease), box-shadow .25s var(--ease); transition-delay: calc(var(--i, 0) * 90ms), calc(var(--i, 0) * 90ms), 0s; }
+  .js .scam-card { opacity: 0; transform: translateY(28px); transition: opacity .7s var(--ease), transform .7s var(--ease); transition-delay: calc(var(--i, 0) * 90ms); }
   .js .scam-card.is-in { opacity: 1; transform: none; }
-  .js .scam-icon :is(path, rect) { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.1s var(--ease); transition-delay: calc(var(--i, 0) * 90ms + 250ms); }
-  .js .scam-card.is-in .scam-icon :is(path, rect) { stroke-dashoffset: 0; }
-  .scam-icon { transition: transform .6s var(--ease); }
-}
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .scam-card:hover .scam-icon { transform: rotate(-4deg) scale(1.08); }
 }
 
 /* Team: text cards, no photos. */

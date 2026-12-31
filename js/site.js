@@ -342,7 +342,7 @@
   if (document.fonts) document.fonts.ready.then(function () { ScrollTrigger.refresh(); });
 })();
 
-// Scam cards on the Workshops page: mark each one as it scrolls into view so CSS can raise it and draw its icon.
+// Scam cards on the Workshops page: mark each one as it scrolls into view so CSS can raise it.
 (function () {
   var cards = document.querySelectorAll(".scam-card");
   if (!cards.length || !("IntersectionObserver" in window)) {
