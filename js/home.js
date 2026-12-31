@@ -226,7 +226,7 @@
         reader.setAttribute("aria-label", name + " packet");
         reader.querySelectorAll("img[data-page]").forEach(function (img) {
           var page = img.getAttribute("data-page");
-          img.src = "images/packets/" + name.toLowerCase() + "/BrightPath_" + name + "_Packet_Page_" + page + ".png";
+          img.src = "images/packets/" + name.toLowerCase() + "/BrightPath_" + name + "_Packet_Page_" + page + ".png?v=55";
           if (img.alt) img.alt = name + " packet " + alts[page];
         });
       });
