@@ -100,55 +100,122 @@ ul, ol { list-style: none; }
 /* The text thread, drawn at the real size of an iPhone screen (393 x 852 points) with the
    positions measured from a real Messages screenshot. site.js sets --s to scale the whole phone
    to the space it has; without JavaScript it uses .74. */
-.phone-fit { --s: .74; width: calc(417px * var(--s)); height: calc(876px * var(--s)); }
+.phone-side { --s: .74; }
+.phone-fit { margin-inline: auto; width: calc(417px * var(--s)); height: calc(876px * var(--s)); }
+/* Sent-message blue is a touch darker than Apple's #0a7cff so white text passes 4.5:1. */
 .phone { width: 417px; height: 876px; padding: 12px; border-radius: 67px; background: #1c1c1e; box-shadow: 0 0 0 1px rgba(255, 255, 255, .2), 0 40px 80px -30px rgba(0, 0, 0, .6); transform: scale(var(--s)); transform-origin: 0 0; }
-.call { --ios-in: #26252a; --ios-out: #1b84ff; --ios-dim: #8e8e93; position: relative; display: flex; flex-direction: column; width: 393px; height: 852px; overflow: hidden; border-radius: 55px; background: #000; color: #fff; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", var(--body); -webkit-font-smoothing: antialiased; }
-.ios-bar { display: flex; justify-content: space-between; align-items: center; flex: none; height: 47px; padding: 4px 29px 0 44px; background: #141414; font-size: 17px; letter-spacing: -.02em; }
-.ios-icons { display: flex; align-items: center; gap: 6px; }
-.ios-signal { width: 18px; fill: #fff; }
-.ios-wifi { width: 16px; fill: #fff; }
-.ios-battery { position: relative; display: grid; place-items: center; width: 27px; height: 13px; margin-right: 3px; border-radius: 4px; background: #fff; color: #000; font-size: 11px; line-height: 1; }
-.ios-battery b { font-weight: 700; letter-spacing: -.03em; }
+.call { --ios-in: #1f1f21; --ios-out: #0a72ec; --ios-tint: #0a7cff; --ios-bar: #0e0e0e; --ios-dim: #8e8e93; position: relative; display: flex; flex-direction: column; width: 393px; height: 852px; overflow: hidden; border-radius: 55px; background: #000; color: #fff; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", var(--body); -webkit-font-smoothing: antialiased; }
+.ios-bar { display: flex; justify-content: space-between; align-items: center; flex: none; height: 47px; padding: 4px 26px 0 38px; background: var(--ios-bar); font-size: 17px; letter-spacing: -.02em; }
+.ios-bar > b { font-weight: 600; }
+.ios-icons { display: flex; align-items: center; gap: 7px; }
+.ios-signal { width: 21px; fill: #fff; }
+.ios-signal rect:last-child { opacity: .35; }
+.ios-wifi { width: 17px; fill: #fff; }
+.ios-battery { position: relative; display: grid; place-items: center; width: 26px; height: 14px; margin-right: 3px; border-radius: 4.5px; background: linear-gradient(to right, #fff 54%, #a3a3a6 54%); color: #000; font-size: 12px; line-height: 1; }
+.ios-battery b { font-weight: 700; letter-spacing: -.04em; }
 .ios-battery::after { content: ""; position: absolute; right: -3px; width: 1.5px; height: 4px; border-radius: 0 1px 1px 0; background: rgba(255, 255, 255, .4); }
-.ios-head { display: grid; grid-template-columns: 46px 1fr 46px; align-items: center; justify-items: center; flex: none; height: 88px; padding: 0 0 6px; border-bottom: .5px solid #2c2c2e; background: #141414; }
-.ios-head .call-face { grid-column: 2; grid-row: 1; width: 58px; height: 58px; border-radius: 50%; fill: url("#face-fill"); }
+.ios-head { display: grid; grid-template-columns: 60px 1fr 60px; grid-template-rows: 54px 1fr; align-items: center; justify-items: center; flex: none; height: 84px; padding: 2px 0 4px; border-bottom: .5px solid #2c2c2e; background: var(--ios-bar); }
+.ios-head .call-face { grid-column: 2; grid-row: 1; width: 54px; height: 54px; border-radius: 50%; fill: url("#face-fill"); }
 .ios-head .call-face :not(:first-child) { fill: #fff; }
-.ios-back { grid-column: 1; grid-row: 1; justify-self: end; width: 13px; color: var(--ios-out); }
-.ios-video { grid-column: 3; grid-row: 1; justify-self: start; width: 30px; margin-left: -18px; color: var(--ios-out); }
-.call-name { grid-column: 2; margin-top: 2px; font-size: 13px; line-height: 16px; font-weight: 400; letter-spacing: -.01em; }
-.call-name span { color: var(--ios-dim); }
-.lines { flex: 1; display: flex; flex-direction: column; gap: 11px; padding: 18px 14px 0 17px; overflow: hidden; }
-.ios-when { align-self: center; margin-bottom: 1px; text-align: center; font-size: 12px; line-height: 15px; font-weight: 600; color: var(--ios-dim); }
-.ios-when span { font-weight: 400; }
+.ios-backs { grid-column: 1; grid-row: 1; justify-self: start; display: flex; align-items: center; gap: 4px; margin-left: 17px; color: var(--ios-tint); }
+.ios-back { width: 13px; }
+.ios-backs b { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--ios-out); color: #fff; font-size: 14px; line-height: 1; font-weight: 500; }
+.ios-video { grid-column: 3; grid-row: 1; justify-self: end; width: 31px; margin-right: 22px; color: var(--ios-tint); }
+.call-name { grid-column: 2; white-space: nowrap; margin-top: 3px; font-size: 13px; line-height: 16px; font-weight: 400; letter-spacing: -.01em; }
+.call-name svg { display: inline-block; width: 5px; height: 9px; margin-left: 2px; vertical-align: -.5px; color: var(--ios-dim); }
+.lines { flex: 1; display: flex; flex-direction: column; gap: 9px; padding: 15px 16px 14px 17px; }
+.ios-when { align-self: center; margin-bottom: -2px; text-align: center; font-size: 13px; line-height: 16px; color: var(--ios-dim); }
+.ios-when b { font-weight: 600; }
 .line { position: relative; max-width: 286px; transform-origin: 0 100%; }
 .line span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.line p { position: relative; padding: 10px 15px; border-radius: 21px; background: var(--ios-in); font-size: 19px; line-height: 22px; letter-spacing: -.02em; }
+.line p { position: relative; isolation: isolate; padding: 8.5px 15px; border-radius: 19.5px; background: var(--ios-in); font-size: 18px; line-height: 22px; letter-spacing: -.025em; }
 .line-me { align-self: flex-end; transform-origin: 100% 100%; }
 .line-me p { background: var(--ios-out); }
+.line small { display: block; margin-top: 4px; text-align: right; font-size: 12px; line-height: 15px; color: var(--ios-dim); transform-origin: 100% 0; }
+.line small b { font-weight: 600; }
 /* The bubble tails */
-.line p::before, .line p::after { content: ""; position: absolute; bottom: 0; height: 20px; }
+.line p::before, .line p::after { content: ""; position: absolute; z-index: -1; bottom: 0; height: 20px; }
+.line p::after { height: 21px; } /* 1px taller than the tail it trims, or a hairline shows when the phone is scaled */
 .line-them p::before { left: -7px; width: 20px; background: var(--ios-in); border-bottom-right-radius: 16px 14px; }
-.line-them p::after { left: -26px; width: 26px; background: #000; border-bottom-right-radius: 10px; }
+.line-them p::after { left: -10px; width: 10px; background: #000; border-bottom-right-radius: 10px; }
 .line-me p::before { right: -7px; width: 20px; background: var(--ios-out); border-bottom-left-radius: 16px 14px; }
-.line-me p::after { right: -26px; width: 26px; background: #000; border-bottom-left-radius: 10px; }
-.typing { display: none; align-self: flex-start; gap: 5px; padding: 14px 16px; border-radius: 20px; background: var(--ios-in); transform-origin: 0 100%; }
-.typing i { width: 9px; height: 9px; border-radius: 50%; background: var(--ios-dim); animation: dot 1.2s infinite; }
-.typing i:nth-child(2) { animation-delay: .15s; }
-.typing i:nth-child(3) { animation-delay: .3s; }
-@keyframes dot { 0%, 60%, 100% { opacity: .35; transform: none; } 30% { opacity: 1; transform: translateY(-2px); } }
-@keyframes pop { from { opacity: 0; transform: scale(.6) translateY(14px); } 70% { opacity: 1; transform: scale(1.03); } to { transform: none; } }
+.line-me p::after { right: -10px; width: 10px; background: #000; border-bottom-left-radius: 10px; }
+/* Typing bubble: three dots that light up in turn, with two small circles trailing off its corner. */
+.typing { position: relative; display: none; align-self: flex-start; align-items: center; gap: 4px; height: 35px; margin-bottom: 6px; padding: 0 12px; border-radius: 17.5px; background: var(--ios-in); transform-origin: 0 100%; }
+.typing.is-on { display: flex; }
+.typing::before, .typing::after { content: ""; position: absolute; border-radius: 50%; background: var(--ios-in); }
+.typing::before { left: -.5px; bottom: -3.5px; width: 12px; height: 12px; }
+.typing::after { left: -5.5px; bottom: -7px; width: 6px; height: 6px; }
+.typing i { position: relative; z-index: 1; width: 9px; height: 9px; border-radius: 50%; background: var(--ios-dim); animation: dot 1.2s infinite both; }
+.typing i:nth-child(2) { animation-delay: .2s; }
+.typing i:nth-child(3) { animation-delay: .4s; }
+@keyframes dot { 0%, 75%, 100% { opacity: .4; } 25%, 50% { opacity: 1; } }
 .is-playing .line:not(.is-shown) { display: none; }
-.is-playing .line.is-shown, .is-playing .typing { animation: pop .38s cubic-bezier(.2, .9, .3, 1.2); }
-.is-typing .typing { display: flex; }
-.ios-input { display: flex; align-items: center; gap: 10px; flex: none; height: 42px; padding: 0 16px 0 18px; }
-.ios-cam { width: 36px; height: 30px; flex: none; fill: #8e8e93; }
-.ios-apps { width: 41px; flex: none; margin-left: 12px; fill: #8e8e93; }
-.ios-input span { flex: 1; height: 42px; margin-left: 6px; padding: 0 16px; border: 1px solid #3a3a3c; border-radius: 21px; font-size: 17px; line-height: 40px; letter-spacing: -.02em; color: var(--ios-dim); }
-.ios-mic { width: 14px; flex: none; margin-left: -38px; margin-right: 26px; fill: #8e8e93; color: #8e8e93; }
-.ios-home { display: block; flex: none; width: 138px; height: 5px; margin: 32px auto 8px; border-radius: 3px; background: #fff; }
-mark { background: none; color: inherit; border-radius: 3px; transition: background-color .4s, color .4s, box-shadow .4s; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
-/* Once the thread is done, the lines that give the scam away light up. */
-[data-call="end"] mark { background: #ead9b4; color: #13243f; padding: 1px 3px; margin: 0 -3px; }
+.ios-input { display: flex; align-items: center; gap: 12px; flex: none; height: 40px; padding: 0 15px 0 16px; }
+.ios-plus { position: relative; flex: none; width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(#fff, #fff) center / 15px 2.2px no-repeat, linear-gradient(#fff, #fff) center / 2.2px 15px no-repeat, var(--ios-in); }
+.ios-input span { flex: 1; display: flex; align-items: center; justify-content: space-between; height: 40px; padding: 0 11px 0 15px; border: 1px solid #2c2c2e; border-radius: 20px; background: #0c0c0d; font-size: 17px; letter-spacing: -.02em; color: #66666b; }
+.ios-wave { width: 18px; color: var(--ios-dim); }
+.ios-input em { font-style: normal; white-space: nowrap; }
+.ios-send { display: none; place-items: center; width: 38px; height: 28px; margin-right: -6px; border-radius: 14px; background: var(--ios-tint); }
+.ios-send svg { width: 12px; height: 14px; }
+.ios-input { transition: transform .4s var(--ease); }
+.is-writing em { color: #fff; }
+/* The keyboard: site.js builds it, slides it up for each reply (has-keys) and presses the keys. */
+.ios-keys { position: absolute; left: 0; right: 0; bottom: 0; visibility: hidden; padding: 0 5px 78px; border-radius: 26px 26px 0 0; background: #1e1e1f; transform: translateY(100%); transition: transform .4s var(--ease), visibility 0s .4s; }
+.has-keys .ios-keys { visibility: visible; transform: none; transition-delay: 0s; }
+.has-keys .ios-input { transform: translateY(calc(-1 * var(--lift))); }
+.has-keys em::before, .has-keys .is-writing em::after { content: ""; display: inline-block; width: 2px; height: 20px; margin-right: -2px; vertical-align: -4px; background: var(--ios-tint); }
+.has-keys .is-writing em::before { display: none; }
+.ios-words { display: grid; grid-template-columns: repeat(3, 1fr); align-items: center; height: 46px; text-align: center; font-size: 16px; color: #d6d6d8; }
+.ios-words span + span { border-left: 1px solid #38383a; }
+.ios-words span { height: 24px; line-height: 24px; white-space: nowrap; }
+.ios-row { display: flex; justify-content: center; gap: 6px; margin-bottom: 11px; }
+.ios-row b { position: relative; display: grid; place-items: center; flex: none; width: 32.9px; height: 43px; border-radius: 8px; background: #3e3e40; font-size: 23px; line-height: 1; font-weight: 400; }
+.ios-row svg { width: 22px; height: 22px; fill: none; stroke: #fff; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.ios-row .is-wide { width: 45px; font-size: 16px; }
+.ios-row .is-wide:first-child { margin-right: 8px; }
+.ios-row .is-wide:last-child { margin-left: 8px; }
+.ios-row .is-mark { width: 46px; }
+.ios-row .is-space { flex: 1; }
+.ios-row .is-return { width: 90px; }
+.is-caps .ios-row { text-transform: uppercase; }
+.is-caps .is-shift svg { fill: #fff; }
+.ios-row .is-down { background: #6a6a6d; }
+.ios-row .is-letter.is-down::after { content: attr(data-key); position: absolute; z-index: 1; left: 50%; bottom: 38px; display: grid; place-items: center; width: 48px; height: 54px; margin-left: -24px; border-radius: 12px; background: #6a6a6d; font-size: 33px; box-shadow: 0 4px 12px rgba(0, 0, 0, .4); }
+.ios-under { position: absolute; left: 30px; right: 30px; bottom: 28px; display: flex; justify-content: space-between; }
+.ios-under svg { width: 27px; height: 27px; fill: none; stroke: #d6d6d8; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.is-writing .ios-wave { display: none; }
+.is-writing .ios-send { display: grid; }
+.ios-home { position: relative; z-index: 2; display: block; flex: none; width: 138px; height: 5px; margin: 32px auto 8px; border-radius: 3px; background: #fff; }
+mark { background: none; color: inherit; }
+/* Once the thread is done, the scammer's texts turn red, each gets a flag, and the notes beside the phone explain why. */
+.flag { display: none; align-items: center; gap: 5px; margin: 5px 0 2px 4px; font-size: 13px; line-height: 16px; font-weight: 600; color: #ff8a80; }
+.flag svg { width: 10px; height: 12px; fill: none; }
+.line-them p, .line-them p::before { transition: background-color .5s, color .5s; }
+[data-call="end"] .flag { display: flex; }
+[data-call="end"] .line-them p { background: #5a1a17; color: #e9c4c1; }
+[data-call="end"] .line-them p::before { background: #5a1a17; }
+[data-call="end"] mark { font-weight: 600; color: #fff; }
+.tells { display: grid; gap: 18px; margin: 32px 0 0; padding: 0; list-style: none; font-size: 17px; line-height: 23px; }
+.tells li { padding-left: 14px; border-left: 3px solid var(--maroon); }
+.tells b { display: block; font-size: 19px; line-height: 24px; font-weight: 700; color: var(--maroon); }
+.tells q { display: block; color: var(--quiet); }
+/* With room, each note sits beside the phone, level with its text. Positions are in the phone's own units, times its scale. */
+@media (min-width: 760px) {
+  .phone-side { position: relative; margin-right: 272px; }
+  .tells { display: block; margin: 0; }
+  .tells li { position: absolute; top: calc(var(--y) * var(--s)); left: calc(100% + 36px); width: 236px; padding: 0; border: 0; transform: translateY(-50%); opacity: 0; transition: opacity .25s; }
+  .tells li:nth-child(1) { --y: 212px; }
+  .tells li:nth-child(2) { --y: 353px; }
+  .tells li:nth-child(3) { --y: 513px; }
+  .tells q { display: none; }
+  .tells li::before { content: ""; position: absolute; top: 50%; right: calc(100% + 8px); width: calc(102px * var(--s) + 28px); height: 2px; margin-top: -1px; background: linear-gradient(to left, var(--maroon) 28px, #c9544c 28px); }
+  .tells li::after { content: ""; position: absolute; top: 50%; right: calc(100% + 32px + 102px * var(--s)); width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: #ff8a80; }
+  [data-call="end"] .tells li { opacity: 1; transition: opacity .5s .6s; }
+  [data-call="end"] .tells li:nth-child(2) { transition-delay: 1.4s; }
+  [data-call="end"] .tells li:nth-child(3) { transition-delay: 2.2s; }
+}
+@media (max-width: 1120px) { .scene { grid-template-columns: minmax(0, 1fr); } }
 .phone { box-shadow: 0 0 0 1px rgba(255, 255, 255, .2), 0 50px 90px -40px rgba(19, 36, 63, .55), 0 20px 40px -24px rgba(19, 36, 63, .4); }
 .scene-offer .btn { margin-top: 28px; }
 
@@ -584,6 +651,7 @@ fieldset label:has(:checked) { border-color: var(--maroon); box-shadow: inset 0 
 
 /* The line above the phone says what the example is. */
 .scene-stage { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+@media (min-width: 1121px) { .scene { gap: 56px; } .scene-stage { align-items: flex-start; } }
 .phone-note { max-width: 25em; text-align: center; }
 .phone-note h3 { color: var(--maroon); }
 .phone-note p { margin-top: 6px; font-size: 18px; line-height: 1.45; color: var(--quiet); }
@@ -637,8 +705,6 @@ fieldset label:has(:checked) { border-color: var(--maroon); box-shadow: inset 0 
 @keyframes hero-in-zoom { from { opacity: 0; transform: none; } to { transform: scale(1.06); } }
 /* The empty drop-shadow filter drew faint lines along the masked photo's frame edges. */
 .hero-photo { filter: none; }
-/* Audit fixes. Sent-message blue darkened so white text passes 4.5:1 (was #1b84ff, 3.6:1). */
-.call { --ios-out: #0a6fd8; }
 /* The phone note is a section heading (h2) set at h3 size. */
 .phone-note h2 { font-size: clamp(25px, 2.1vw, 31px); line-height: 1.18; letter-spacing: -.012em; color: var(--maroon); }
 /* Embedded form: focus moves inside Google's page, so the scroll box around it shows the ring. */

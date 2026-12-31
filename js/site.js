@@ -54,42 +54,150 @@
   }
 
   // The phone is drawn at the real 393 x 852 point screen size; scale it to the room it has.
-  var fit = document.querySelector(".phone-fit");
+  var fit = document.querySelector(".phone-side");
   if (fit) {
     var size = function () {
-      var across = window.innerWidth > 1000 ? window.innerWidth * 0.4 : window.innerWidth - 48;
+      var across = window.innerWidth > 1120 ? window.innerWidth * 0.26 : window.innerWidth - 48;
       var note = document.querySelector(".phone-note");
       var room = Math.min(window.innerHeight - 84 - 64 - (note ? note.offsetHeight + 20 : 0), across * 876 / 417);
-      fit.style.setProperty("--s", Math.min(1, room / 876).toFixed(3));
+      // Beside the phone, the notes run into each other below .56.
+      fit.style.setProperty("--s", Math.min(1, Math.max(window.innerWidth < 760 ? 0 : 0.56, room / 876)).toFixed(3));
     };
     size();
     window.addEventListener("resize", size);
   }
 
   // The text thread: the page ships with every message shown, so it reads without JavaScript or motion.
-  // With motion on, it plays like Messages: a typing bubble before each incoming text, then the clues light up, and it repeats.
+  // With motion on, it plays like Messages: a typing bubble grows and fades into
+  // each incoming text, replies are typed on the keyboard and fly up from the box, then the scam texts are flagged, and it repeats.
   var scene = document.querySelector("[data-call]");
-  if (scene && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  if (scene && scene.animate && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     var thread = scene.querySelector(".lines");
     var typing = thread.querySelector(".typing");
     var lines = thread.querySelectorAll(".line");
+    var receipt = thread.querySelector("small");
+    var box = scene.querySelector(".ios-input");
+    var draft = box.querySelector("em");
+    var hint = draft.textContent;
+    var icon = function (path) { return '<svg viewBox="0 0 24 24"><path d="' + path + '"/></svg>'; };
+    var mic = icon("M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM6 11a6 6 0 0 0 12 0M12 17v4M9 21h6");
+    var globe = icon("M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18");
+    // ^ is shift, < is delete, = opens more symbols.
+    var layouts = { letters: ["qwertyuiop", "asdfghjkl", "^zxcvbnm<"], symbols: ["1234567890", "-/:;()$&@\"", "=.,?!'<"] };
+    var special = {
+      "^": '<b class="is-wide is-shift">' + icon("M12 4 4 12.5h4.5V19h7v-6.5H20z") + "</b>",
+      "<": '<b class="is-wide">' + icon("M8 5h12a1.5 1.5 0 0 1 1.5 1.5v11A1.5 1.5 0 0 1 20 19H8l-5.5-7zM11 9.5l5 5M16 9.5l-5 5") + "</b>",
+      "=": '<b class="is-wide">#+=</b>'
+    };
+    var keys = document.createElement("div");
+    keys.className = "ios-keys";
+    keys.setAttribute("aria-hidden", "true");
+    keys.innerHTML = '<div class="ios-words"><span></span><span></span><span></span></div><div class="ios-board"></div><div class="ios-under">' + globe + mic + "</div>";
+    scene.querySelector(".call").appendChild(keys);
+    var words = keys.querySelectorAll(".ios-words span");
+    var board = keys.querySelector(".ios-board");
+    var layOut = function (name) {
+      if (board.getAttribute("data-layout") === name) return;
+      board.setAttribute("data-layout", name);
+      board.innerHTML = layouts[name].map(function (row, r) {
+        return '<div class="ios-row">' + row.split("").map(function (key) {
+          return special[key] || '<b class="is-letter' + (name === "symbols" && r === 2 ? " is-mark" : "") + '" data-key="' + (key === '"' ? "&quot;" : key === "&" ? "&amp;" : key) + '">' + (key === "&" ? "&amp;" : key) + "</b>";
+        }).join("") + "</div>";
+      }).join("") + '<div class="ios-row"><b class="is-wide is-switch">' + (name === "letters" ? "123" : "ABC") + '</b><b class="is-wide">' + icon("M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8.5 14a4 4 0 0 0 7 0M9 9.5v.5M15 9.5v.5") + '</b><b class="is-space" data-key=" "></b><b class="is-wide is-return">' + icon("M20 6v6H5M9 8l-4 4 4 4") + "</b></div>";
+    };
+    layOut("letters");
+    var lift = keys.offsetHeight - 37; // the box ends 45px above the screen's edge and should sit 8px above the keys
+    scene.style.setProperty("--lift", lift + "px");
+    var suggest = function (list) { words.forEach(function (word, i) { word.textContent = list[i] || ""; }); };
+    var press = async function (key) {
+      key.classList.add("is-down");
+      await wait(85);
+      key.classList.remove("is-down");
+    };
+
+    var glide = { duration: 380, easing: "cubic-bezier(.25, .9, .3, 1)" };
     scene.setAttribute("data-call", "ring");
     thread.classList.add("is-playing");
-    // Plays the thread, holds the highlights for 2 seconds, then starts over.
-    var run = function () {
-      scene.setAttribute("data-call", "ring");
-      lines.forEach(function (line) { line.classList.remove("is-shown"); });
-      var at = 500;
-      lines.forEach(function (line) {
-        if (line.classList.contains("line-them")) {
-          setTimeout(function () { thread.appendChild(typing); thread.classList.add("is-typing"); }, at);
-          at += 900;
-        }
-        setTimeout(function () { thread.classList.remove("is-typing"); line.classList.add("is-shown"); }, at);
-        at += line.classList.contains("line-them") ? 650 : 900;
+
+    var wait = function (ms) { return new Promise(function (done) { setTimeout(done, ms); }); };
+    var down = function (y) { return "translateY(" + y + "px)"; };
+    // Makes a change to the thread, then slides everything already on screen from where it was to where it is now.
+    var slide = function (change) {
+      var items = Array.from(thread.children).filter(function (item) { return item !== typing && item.offsetHeight; });
+      var tops = items.map(function (item) { return item.offsetTop; });
+      change();
+      items.forEach(function (item, i) {
+        var moved = tops[i] - item.offsetTop;
+        if (moved) item.animate([{ transform: down(moved) }, { transform: "none" }], glide);
       });
-      setTimeout(function () { scene.setAttribute("data-call", "end"); }, at);
-      setTimeout(run, at + 2000);
+    };
+
+    var receive = async function (line) {
+      slide(function () { thread.appendChild(typing); typing.classList.add("is-on"); });
+      typing.animate([{ opacity: 0, transform: "scale(.3)" }, { opacity: 1, transform: "none" }], { duration: 300, easing: "ease-out" });
+      await wait(1300);
+      var from = typing.offsetTop;
+      slide(function () { typing.style.position = "absolute"; line.classList.add("is-shown"); });
+      var top = line.offsetTop;
+      typing.style.top = top + "px";
+      line.animate([{ opacity: 0, transform: down(from - top) }, { opacity: 1, offset: 0.5 }, { opacity: 1, transform: "none" }], glide);
+      await typing.animate([{ opacity: 1, transform: down(from - top) }, { opacity: 0, transform: down((from - top) / 4) }], { duration: 190 }).finished;
+      typing.classList.remove("is-on");
+      typing.style.position = typing.style.top = "";
+      await wait(900);
+    };
+
+    var send = async function (line) {
+      var text = line.querySelector("p").textContent;
+      layOut("letters");
+      keys.classList.add("is-caps");
+      suggest(["I", "The", "I’m"]);
+      scene.classList.add("has-keys");
+      await wait(650);
+      for (var n = 0; n < text.length; n++) {
+        var letter = text[n];
+        if (letter === "?") {
+          await press(board.querySelector(".is-switch"));
+          layOut("symbols");
+          await wait(120);
+        }
+        var key = press(board.querySelector('[data-key="' + letter.toLowerCase() + '"]'));
+        box.classList.add("is-writing");
+        draft.textContent = text.slice(0, n + 1);
+        var typed = draft.textContent.split(" ").pop();
+        suggest(typed ? ["“" + typed + "”", text.split(" ")[draft.textContent.split(" ").length - 1].replace("?", "")] : []);
+        await key;
+        keys.classList.remove("is-caps");
+        await wait(45);
+      }
+      await wait(300);
+      box.classList.remove("is-writing");
+      draft.textContent = hint;
+      layOut("letters");
+      keys.classList.add("is-caps");
+      suggest(["I", "The", "I’m"]);
+      slide(function () { receipt.hidden = true; line.classList.add("is-shown"); });
+      line.animate([{ opacity: 0.4, transform: down(box.offsetTop - lift - line.offsetTop) + " scale(1.12)" }, { opacity: 1, offset: 0.4 }, { opacity: 1, transform: "none" }], glide);
+      await wait(800);
+      slide(function () { line.appendChild(receipt); receipt.hidden = false; });
+      receipt.animate([{ opacity: 0, transform: "scale(.5)" }, { opacity: 1, transform: "none" }], glide);
+      await wait(400);
+      scene.classList.remove("has-keys");
+      await wait(600);
+    };
+
+    // Plays the thread, holds the flags long enough to read the notes, then starts over.
+    var run = async function () {
+      for (;;) {
+        scene.setAttribute("data-call", "ring");
+        receipt.hidden = true;
+        lines.forEach(function (line) { line.classList.remove("is-shown"); });
+        await wait(500);
+        for (var i = 0; i < lines.length; i++) await (lines[i].classList.contains("line-them") ? receive : send)(lines[i]);
+        slide(function () { scene.setAttribute("data-call", "end"); });
+        await wait(11000);
+        await thread.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250 }).finished;
+      }
     };
     var play = new IntersectionObserver(function (entries) {
       if (!entries[0].isIntersecting) return;
