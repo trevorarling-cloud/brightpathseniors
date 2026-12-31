@@ -3,6 +3,11 @@
 (function () {
   document.documentElement.classList.add("js");
 
+  // Old links and bookmarks end in .html. The live site also answers without it, so show the short address.
+  if (location.protocol === "https:" && /\.html$/.test(location.pathname)) {
+    history.replaceState(null, "", location.pathname.replace(/(index)?\.html$/, "") + location.search + location.hash);
+  }
+
   // The header picks up a shadow once the page has scrolled.
   var header = document.querySelector(".site-header");
   if (header) {

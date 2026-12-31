@@ -111,7 +111,7 @@ ul, ol { list-style: none; }
 .ios-battery b { font-weight: 700; letter-spacing: -.03em; }
 .ios-battery::after { content: ""; position: absolute; right: -3px; width: 1.5px; height: 4px; border-radius: 0 1px 1px 0; background: rgba(255, 255, 255, .4); }
 .ios-head { display: grid; grid-template-columns: 46px 1fr 46px; align-items: center; justify-items: center; flex: none; height: 88px; padding: 0 0 6px; border-bottom: .5px solid #2c2c2e; background: #141414; }
-.ios-head .call-face { grid-column: 2; grid-row: 1; width: 58px; height: 58px; border-radius: 50%; fill: #8e8e93; }
+.ios-head .call-face { grid-column: 2; grid-row: 1; width: 58px; height: 58px; border-radius: 50%; fill: url("#face-fill"); }
 .ios-head .call-face :not(:first-child) { fill: #fff; }
 .ios-back { grid-column: 1; grid-row: 1; justify-self: end; width: 13px; color: var(--ios-out); }
 .ios-video { grid-column: 3; grid-row: 1; justify-self: start; width: 30px; margin-left: -18px; color: var(--ios-out); }
@@ -535,12 +535,12 @@ fieldset label:has(:checked) { border-color: var(--maroon); box-shadow: inset 0 
 .next { border-radius: var(--card); }
 .hero-photo { filter: drop-shadow(0 0 0 transparent); }
 
-/* Buttons: a soft lift with a top highlight; up 1px on hover, pressed in on click. */
+/* Buttons: colour and shadow change on hover, pressed in on click. They never move on hover: a button that
+   slides away from the mouse loses the hover, drops back and flickers. */
 .btn, .site-nav .nav-cta, .turn-controls button { border-radius: var(--radius); transition: background-color .2s, box-shadow .2s, transform .2s var(--ease); }
 .btn-navy, .site-nav .nav-cta, .turn-controls [data-turn="next"] { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), 0 1px 2px rgba(69, 20, 42, .2), 0 6px 16px -6px rgba(96, 29, 53, .5); }
 .btn-line, .turn-controls [data-turn="back"] { border-color: rgba(96, 29, 53, .28); box-shadow: 0 1px 2px rgba(69, 20, 42, .06); }
 @media (hover: hover) {
-  .btn:hover, .site-nav .nav-cta:hover, .turn-controls button:not([aria-disabled="true"]):hover { transform: translateY(-1px); }
   .btn-navy:hover, .site-nav .nav-cta:hover, .turn-controls [data-turn="next"]:hover { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), 0 2px 4px rgba(69, 20, 42, .2), 0 12px 24px -8px rgba(96, 29, 53, .55); }
 }
 .btn:active, .site-nav .nav-cta:active, .turn-controls button:active { transform: translateY(0) scale(.98); }
@@ -677,7 +677,7 @@ fieldset label:has(:checked) { border-color: var(--maroon); box-shadow: inset 0 
 .tint-3 { --tone: #ebeff5; --tone-edge: #d6dde8; --tone-ink: #13243f; }
 .tint-4 { --tone: #e9f1ec; --tone-edge: #d2e2d8; --tone-ink: #14573f; }
 @media (hover: hover) {
-  .scam-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+  .scam-card:hover { box-shadow: var(--shadow); }
   .scam-card:hover .scam-go { transform: translate(2px, -2px); opacity: 1; }
 }
 .scam-card:focus-visible { outline: 3px solid var(--navy); outline-offset: 3px; }
@@ -692,7 +692,7 @@ fieldset label:has(:checked) { border-color: var(--maroon); box-shadow: inset 0 
 .detail-cards [id^="scam-"] { scroll-margin-top: calc(var(--header) + 24px); }
 /* Scam cards rise in as they scroll into view; each icon draws itself, then tilts on hover. */
 @media (prefers-reduced-motion: no-preference) {
-  .js .scam-card { opacity: 0; transform: translateY(28px); transition: opacity .7s var(--ease), transform .7s var(--ease), box-shadow .25s var(--ease); transition-delay: calc(var(--i, 0) * 90ms); }
+  .js .scam-card { opacity: 0; transform: translateY(28px); transition: opacity .7s var(--ease), transform .7s var(--ease), box-shadow .25s var(--ease); transition-delay: calc(var(--i, 0) * 90ms), calc(var(--i, 0) * 90ms), 0s; }
   .js .scam-card.is-in { opacity: 1; transform: none; }
   .js .scam-icon :is(path, rect) { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.1s var(--ease); transition-delay: calc(var(--i, 0) * 90ms + 250ms); }
   .js .scam-card.is-in .scam-icon :is(path, rect) { stroke-dashoffset: 0; }
