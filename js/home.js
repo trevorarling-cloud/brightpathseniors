@@ -21,6 +21,33 @@
     document.addEventListener("visibilitychange", function () { if (!document.hidden && !away) rezoom(); });
   }
 
+  // The intro video loads from YouTube only after someone presses play.
+  var video = document.querySelector("[data-video]");
+  if (video) video.addEventListener("click", function () {
+    var host = "https://www.youtube-nocookie.com";
+    var frame = document.createElement("iframe");
+    frame.src = host + "/embed/" + video.dataset.video + "?autoplay=1&rel=0&playsinline=1&enablejsapi=1&origin=" + encodeURIComponent(location.origin);
+    frame.title = "What we do, a video about BrightPath Seniors";
+    frame.allow = "autoplay; encrypted-media; fullscreen; picture-in-picture";
+    frame.allowFullscreen = true;
+    frame.referrerPolicy = "strict-origin-when-cross-origin";
+    var send = function (message) { frame.contentWindow.postMessage(JSON.stringify(message), host); };
+    // YouTube has no setting for captions off, so unload them once, when the video starts. The CC button still works.
+    var onMessage = function (event) {
+      if (event.source !== frame.contentWindow || event.origin !== host) return;
+      var data;
+      try { data = JSON.parse(event.data); } catch (error) { return; }
+      var state = data.event === "onStateChange" ? data.info : data.info && data.info.playerState;
+      if (state !== 1) return;
+      window.removeEventListener("message", onMessage);
+      send({ event: "command", func: "unloadModule", args: ["captions"] });
+    };
+    window.addEventListener("message", onMessage);
+    frame.addEventListener("load", function () { send({ event: "listening", id: 1 }); });
+    video.replaceWith(frame);
+    frame.focus();
+  });
+
   function whenSeen(el, fn) {
     var io = new IntersectionObserver(function (entries) {
       if (!entries[0].isIntersecting) return;
